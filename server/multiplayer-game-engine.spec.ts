@@ -222,7 +222,7 @@ describe('MultiplayerGameEngine', () => {
           await engine.resolveFestaPokemon(game, resolver.id, controls.choices[0].id, '', 'resolve');
           break;
         case 'festa-form-choice':
-          await engine.resolveTransformation(game, resolver.id, controls.targets[0].key, 'resolve');
+          await engine.resolveTransformation(game, resolver.id, controls.targets[0].key, 'resolve', controls.targets[0].alternatives?.[0]?.id);
           break;
         case 'festa-modifier':
           await engine.resolveModifier(game, resolver.id, controls.targets[0].key, controls.values[0]?.id ?? '', 'resolve');
@@ -291,6 +291,48 @@ describe('MultiplayerGameEngine', () => {
     expect(game.draft!.players[0].team[0].id).not.toBe(id);
     expect(game.draft!.players[0].team[0]).toMatchObject({ nickname: 'Buddy', moveStickers: ['Surf'] });
     expect(game.draft!.activeFestaCard).toBeUndefined();
+  });
+
+  it.each([
+    ['evolve', 1, 2, 'p1'], ['devolve', 10033, 3, 'p1'],
+    ['evolve-all', 6, 10035, 'p2'], ['devolve-all', 10034, 6, 'p2'],
+  ])('resolves %s on the selected Pokémon with synchronized transformation data', async (cardId, previousId, resultId, targetId) => {
+    const engine = new MultiplayerGameEngine();
+    const game = festaRoom(String(cardId));
+    const previous = { ...pokemon(Number(previousId)), nickname: 'Compa', shiny: true, moveStickers: ['Surf'], abilityOverride: 'Levitate' };
+    game.draft!.players.find((player) => player.id === targetId)!.team = [previous];
+    await engine.startFestaResolution(game, 'p1', 'start');
+    const before = game.draft!;
+    await engine.resolveTransformation(game, 'p1', `${targetId}:0`, 'resolve', Number(resultId));
+    const result = game.draft!.players.find((player) => player.id === targetId)!.team[0];
+    expect(result).toMatchObject({ id: resultId, nickname: 'Compa', shiny: true, moveStickers: ['Surf'], abilityOverride: 'Levitate' });
+    expect(game.draft!.currentTurn).toEqual(before.currentTurn);
+    expect(game.draft!.players.every((player) => player.team.length === 1)).toBe(true);
+    expect(await engine.animateResolvedFesta(game, before)).toBe(true);
+    expect(game.festaAnimation?.transformation).toEqual({ previous, result, direction: String(cardId).startsWith('devolve') ? 'down' : 'up' });
+    expect(engine.hostState(game).festaAnimation).toEqual((await engine.playerState(game, game.players[1])).festaAnimation);
+  });
+
+  it('rejects rival targets, unrelated evolutions and a different resolver without changing the card', async () => {
+    const engine = new MultiplayerGameEngine();
+    const game = festaRoom('evolve');
+    await engine.startFestaResolution(game, 'p1', 'start');
+    const before = game.draft;
+    await expect(engine.resolveTransformation(game, 'p1', 'p2:0', 'rival', 10038)).rejects.toThrow();
+    await expect(engine.resolveTransformation(game, 'p1', 'p1:0', 'unrelated', 132)).rejects.toThrow();
+    await expect(engine.resolveTransformation(game, 'p2', 'p1:0', 'wrong-resolver', 10034)).rejects.toThrow();
+    expect(game.draft).toBe(before);
+    expect(game.processedActions).toEqual(['start']);
+  });
+
+  it.each(['evolve', 'devolve', 'evolve-all', 'devolve-all'])('clears %s safely when no Pokémon can change', async (cardId) => {
+    const engine = new MultiplayerGameEngine();
+    const game = festaRoom(cardId);
+    game.draft!.players.forEach((player) => player.team = [pokemon(132)]);
+    const turn = game.draft!.currentTurn;
+    await engine.startFestaResolution(game, 'p1', 'start');
+    expect(game.draft!.activeFestaCard).toBeUndefined();
+    expect(game.draft!.currentTurn).toEqual(turn);
   });
 
   it('offers all first-stage choices, excludes single-stage species and includes regional forms', async () => {

@@ -68,19 +68,10 @@
         } @else if (controls.kind === 'festa-pokemon-choice' && activeCard(); as card) {
           <article class="festa">
             <app-festa-card [card]="card" />
-            @if (requireNicknames()) {
-              <label>{{ i18n.t('draftNickname') }}
-                <input maxlength="18" [ngModel]="nickname()" (ngModelChange)="nickname.set($event)" />
-              </label>
-            }
-            <div class="choice-grid">
-              @for (choice of controls.choices; track choice.id) {
-                <button type="button" [disabled]="requireNicknames() && !nickname().trim()" (click)="resolveFestaPokemon(choice.id)">
-                  <img [src]="choice.artwork || choice.sprite" [alt]="choice.name" />
-                  <span>{{ choice.name }}</span>
-                </button>
-              }
-            </div>
+            <app-pokemon-choice [choices]="controls.choices" [requireNickname]="requireNicknames()" [busy]="submittingChoice()"
+              (picked)="resolveFestaPokemon($event)">
+              @if (socket.error()) { <p class="error" role="alert">{{ i18n.onlineError(socket.error()) }}</p> }
+            </app-pokemon-choice>
           </article>
         } @else if (controls.kind === 'festa-modifier') {
           <article class="festa">
@@ -137,15 +128,27 @@
           </article>
         } @else if (controls.kind === 'festa-form-choice') {
           <article class="festa">
-            <h1>{{ i18n.t('onlineChangeForm') }}</h1>
+            <h1>{{ activeCard() ? i18n.t($any(activeCard()!.nameKey)) : i18n.t('onlineChangeForm') }}</h1>
+            @if (evolutionTarget()) {
+              <h2>{{ i18n.t('festaChooseEvolution') }}</h2>
+              <div class="choice-grid">
+                @for (choice of evolutionAlternatives(); track choice.id) {
+                  <button type="button" [disabled]="submittingChoice()" (click)="resolveTransformation(evolutionTarget(), choice.id)">
+                    <img [src]="choice.artwork || choice.sprite" [alt]="choice.name" /><span>{{ choice.name }}</span>
+                  </button>
+                }
+              </div>
+              <button type="button" [disabled]="submittingChoice()" (click)="evolutionTarget.set('')">{{ i18n.t('cancel') }}</button>
+            } @else {
             <div class="choice-grid">
               @for (target of controls.targets; track target.key) {
-                <button type="button" (click)="socket.resolveFestaTransformation(target.key)">
+                <button type="button" [disabled]="submittingChoice()" (click)="chooseTransformation(target.key)">
                   <img [src]="target.pokemon.artwork || target.pokemon.sprite" [alt]="target.pokemon.name" />
                   <span>{{ target.playerName }} - {{ target.pokemon.name }}</span>
                 </button>
               }
             </div>
+            }
           </article>
         } @else if (controls.kind === 'festa-trade-any') {
           <article class="festa">

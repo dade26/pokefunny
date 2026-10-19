@@ -109,6 +109,41 @@ describe('TenPickService saved drafts', () => {
     }));
   }
 
+  it.each([
+    ['evolve', 1, 2, 0], ['devolve', 10033, 3, 0],
+    ['evolve-all', 1, 2, 1], ['devolve-all', 10033, 3, 1],
+  ])('resolves %s with the chosen team and preserves the encounter', async (cardId, previousId, resultId, playerIndex) => {
+    mockFormCatalog();
+    await beginModifier('change-form');
+    const before = service.state()!;
+    const previous = { ...options[0], id: Number(previousId), rawName: formCatalog.find((entry) => entry.id === previousId)!.name,
+      nickname: 'Amigo', shiny: true, moveStickers: ['Surf'], abilityOverride: 'Levitate',
+      heldItem: previousId === 10033 ? { id: 'venusaurite', name: 'Venusaurite' } : { id: 'leftovers', name: 'Leftovers' } };
+    service.state.set({ ...before, activeFestaCard: { cardId: String(cardId), phase: 'revealed' }, players: before.players.map((player, index) =>
+      ({ ...player, team: index === playerIndex ? [previous] : [{ ...options[0], id: 132 }] })) });
+    service.startFestaResolution();
+    const targets = service.getFestaTransformationTargets();
+    expect(targets).toHaveLength(1);
+    expect(targets[0].playerId).toBe(before.players[Number(playerIndex)].id);
+    await service.prepareFestaTransformation(targets[0], Number(resultId));
+    expect(service.state()!.activeFestaCard?.replacement).toMatchObject({ id: resultId, nickname: 'Amigo', shiny: true, moveStickers: ['Surf'], abilityOverride: 'Levitate' });
+    expect(service.confirmFestaTransformation()).toBe(true);
+    expect(service.state()!.currentTurn).toEqual(before.currentTurn);
+    expect(service.state()!.players[Number(playerIndex)].team).toHaveLength(1);
+    expect(service.state()!.players[Number(playerIndex)].team[0].heldItem).toEqual(previousId === 10033 ? undefined : previous.heldItem);
+  });
+
+  it('rejects a rival target for the own-team evolution and an unrelated evolution', async () => {
+    mockFormCatalog();
+    await beginModifier('change-form');
+    const before = service.state()!;
+    service.state.set({ ...before, activeFestaCard: { cardId: 'evolve', phase: 'resolving' } });
+    expect(await service.prepareFestaTransformation({ playerId: before.players[1].id, index: 0 }, 3)).toBeNull();
+    expect(await service.prepareFestaTransformation({ playerId: before.players[0].id, index: 0 }, 571)).toBeNull();
+    expect(service.state()!.activeFestaCard?.replacement).toBeUndefined();
+    expect(service.confirmFestaTransformation()).toBe(false);
+  });
+
   it('draws Ditto and Zoroark only once each per player, including after reopening the draft', async () => {
     mockFormCatalog();
     for (const card of service.festaCards) {

@@ -3,17 +3,18 @@ import { Component, OnInit, computed, effect, inject, signal } from '@angular/co
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { getFestaCard } from '../../models/festa-cards';
-import { Player } from '../../models/pokemon.model';
+import { Player, Pokemon } from '../../models/pokemon.model';
 import { MultiplayerSocketService } from '../../services/multiplayer/multiplayer-socket.service';
 import { TeamList } from '../../components/team-list/team-list';
 import { FestaCard as FestaCardView } from '../../components/festa-card/festa-card';
 import { TenPickResult } from '../../components/ten-pick-result/ten-pick-result';
 import { FestaResolutionAnimation } from '../../components/festa-resolution-animation/festa-resolution-animation';
 import { PlayerName } from '../../components/player-name/player-name';
+import { PokemonChoice } from '../../components/pokemon-choice/pokemon-choice';
 
 @Component({
   selector: 'app-multiplayer-play',
-  imports: [FormsModule, RouterLink, TeamList, FestaCardView, PlayerName, TenPickResult, FestaResolutionAnimation],
+  imports: [FormsModule, RouterLink, TeamList, FestaCardView, PlayerName, TenPickResult, FestaResolutionAnimation, PokemonChoice],
   templateUrl: './multiplayer-play.html',
   styleUrl: './multiplayer-play.css',
 })
@@ -24,6 +25,12 @@ export class MultiplayerPlay implements OnInit {
   readonly socket = inject(MultiplayerSocketService);
   readonly state = this.socket.playerState;
   readonly nickname = signal('');
+  readonly submittingChoice = signal(false);
+  readonly evolutionTarget = signal('');
+  readonly evolutionAlternatives = computed(() => {
+    const controls = this.state()?.controls;
+    return controls?.kind === 'festa-form-choice' ? controls.targets.find((target) => target.key === this.evolutionTarget())?.alternatives ?? [] : [];
+  });
   readonly selectedFirst = signal('');
   readonly selectedSecond = signal('');
   readonly modifierTarget = signal('');
@@ -68,6 +75,10 @@ export class MultiplayerPlay implements OnInit {
       this.modifierQuery.set('');
       this.modifierValue.set('');
       this.modifierTarget.set('');
+      this.evolutionTarget.set('');
+      this.nickname.set('');
+      this.selectedFirst.set('');
+      this.selectedSecond.set('');
     });
   }
 
@@ -96,9 +107,29 @@ export class MultiplayerPlay implements OnInit {
     return this.socket.skipPokemon(optionId);
   }
 
-  async resolveFestaPokemon(pokemonId: number): Promise<void> {
-    await this.socket.resolveFestaPokemon(pokemonId, this.nickname());
-    this.nickname.set('');
+  async resolveFestaPokemon(selection: { pokemon: Pokemon; nickname: string }): Promise<void> {
+    if (this.submittingChoice()) return;
+    this.submittingChoice.set(true);
+    try { await this.socket.resolveFestaPokemon(selection.pokemon.id, selection.nickname); }
+    catch { /* Keep the selection and let the socket display the error. */ }
+    finally { this.submittingChoice.set(false); }
+  }
+
+  async chooseTransformation(key: string): Promise<void> {
+    const controls = this.state()?.controls;
+    if (controls?.kind !== 'festa-form-choice' || this.submittingChoice()) return;
+    const target = controls.targets.find((target) => target.key === key);
+    if (!target) return;
+    if ((target.alternatives?.length ?? 0) > 1) { this.evolutionTarget.set(key); return; }
+    await this.resolveTransformation(key, target.alternatives?.[0]?.id);
+  }
+
+  async resolveTransformation(key: string, evolutionId?: number): Promise<void> {
+    if (this.submittingChoice()) return;
+    this.submittingChoice.set(true);
+    try { await this.socket.resolveFestaTransformation(key, evolutionId); this.evolutionTarget.set(''); }
+    catch { /* The socket displays the error and keeps the choices available. */ }
+    finally { this.submittingChoice.set(false); }
   }
 
   async resolveFestaReroll(teamIndex: number): Promise<void> {

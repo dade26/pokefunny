@@ -163,7 +163,7 @@ io.on('connection', (socket) => {
 
   socket.on('resolveFestaTransformation', async (payload, callback) => {
     await playerCommand(socket, callback, async (room, player) => {
-      await engine.resolveTransformation(room, player.id, String(payload?.target ?? ''), String(payload?.actionId ?? ''));
+      await engine.resolveTransformation(room, player.id, String(payload?.target ?? ''), String(payload?.actionId ?? ''), payload?.evolutionId === undefined ? undefined : Number(payload.evolutionId));
       await rooms.save(room);
     });
   });

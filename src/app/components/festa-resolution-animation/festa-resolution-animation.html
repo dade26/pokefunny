@@ -20,7 +20,19 @@
     }
   </div>
   }
-  @if (!rolling()) {
+  @if (animation().transformation; as transformation) {
+    <div class="evolution" [class.devolution]="transformation.direction === 'down'" [class.transforming]="transforming()">
+      @if (transforming()) {
+        <img [src]="transformation.previous.artwork || transformation.previous.sprite" [alt]="transformation.previous.name" />
+        <strong>{{ i18n.t(transformation.direction === 'down' ? 'festaDevolving' : 'festaEvolving') }}</strong>
+      } @else {
+        <img [src]="transformation.result.artwork || transformation.result.sprite" [alt]="transformation.result.name" />
+        <strong>{{ transformation.previous.name }} → {{ transformation.result.name }}</strong>
+        @if (transformation.result.nickname) { <span>{{ transformation.result.nickname }}</span> }
+      }
+    </div>
+  }
+  @if (!rolling() && !transforming()) {
   @if (animation().choosingPlayer; as chooser) {
     @if (animation().affectedPlayer; as affected) {
       <p class="chooser-info"><app-player-name [name]="chooser.name" [favoritePokemon]="chooser.favoritePokemon" />
@@ -28,6 +40,7 @@
         <app-player-name [name]="affected.name" [favoritePokemon]="affected.favoritePokemon" />.</p>
     }
   }
+  @if (!animation().transformation) {
   <div class="recipients">
     @for (pokemon of animation().pokemon; track $index) {
       <figure [class.receiving]="!!animation().application">
@@ -47,6 +60,7 @@
       </figure>
     }
   </div>
+  }
   @if (animation().kind !== 'rival') { <p>{{ resultMessage() }}</p> }
   }
   <div class="progress" aria-hidden="true"><span></span></div>

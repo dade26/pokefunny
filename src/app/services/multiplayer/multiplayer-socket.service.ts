@@ -4,6 +4,7 @@ import {
   MultiplayerPlayerState,
   MultiplayerRoomState,
   MultiplayerSetup,
+  MultiplayerFestaAnimation,
 } from '../../models/multiplayer/multiplayer.model';
 import { DraftState, Pokemon } from '../../models/pokemon.model';
 import { pokemonArtworkUrl } from '../../models/pokemon-images';
@@ -55,7 +56,7 @@ export class MultiplayerSocketService {
     this.socket.on('roomState', (state: MultiplayerRoomState) => {
       if (this.deletedRoom() === state.roomCode) return;
       this.restoreDraftImages(state.draft);
-      state.festaAnimation?.pokemon.forEach((pokemon) => this.restorePokemonImage(pokemon));
+      this.restoreAnimationImages(state.festaAnimation);
       this.roomState.set(state);
     });
     this.socket.on('privatePlayerState', (state: MultiplayerPlayerState) => {
@@ -101,6 +102,7 @@ export class MultiplayerSocketService {
     }
     if (response.state) {
       this.restoreDraftImages(response.state.draft);
+      this.restoreAnimationImages(response.state.festaAnimation);
       this.roomState.set(response.state);
     }
     this.session = { role: 'host', roomCode: response.roomCode! };
@@ -115,6 +117,7 @@ export class MultiplayerSocketService {
     if (sessionVersion !== this.sessionVersion || this.deletedRoom() === roomCode) return false;
     if (response.state) {
       this.restoreDraftImages(response.state.draft);
+      this.restoreAnimationImages(response.state.festaAnimation);
       this.roomState.set(response.state);
     }
     this.session = { role: 'host', roomCode };
@@ -191,8 +194,8 @@ export class MultiplayerSocketService {
     return this.command('resolveFestaReroll', { teamIndex, nickname, actionId: crypto.randomUUID() });
   }
 
-  resolveFestaTransformation(target: string): Promise<void> {
-    return this.command('resolveFestaTransformation', { target, actionId: crypto.randomUUID() });
+  resolveFestaTransformation(target: string, evolutionId?: number): Promise<void> {
+    return this.command('resolveFestaTransformation', { target, evolutionId, actionId: crypto.randomUUID() });
   }
 
   resolveFestaModifier(target: string, value: string): Promise<void> {
@@ -249,7 +252,7 @@ export class MultiplayerSocketService {
 
   private restorePlayerImages(state: MultiplayerPlayerState): void {
     this.restoreDraftImages(state.draft);
-    state.festaAnimation?.pokemon.forEach((pokemon) => this.restorePokemonImage(pokemon));
+    this.restoreAnimationImages(state.festaAnimation);
     state.myTeam.forEach((pokemon) => this.restorePokemonImage(pokemon));
     const controls = state.controls;
     if (controls?.kind === 'pick') this.restorePokemonImage(controls.option);
@@ -257,7 +260,22 @@ export class MultiplayerSocketService {
     if (controls?.kind === 'festa-reroll') controls.team.forEach((pokemon) => this.restorePokemonImage(pokemon));
     if (controls?.kind === 'festa-form-choice' || controls?.kind === 'festa-modifier') {
       controls.targets.forEach((target) => this.restorePokemonImage(target.pokemon));
+      if (controls.kind === 'festa-form-choice') controls.targets.forEach((target) => target.alternatives?.forEach((pokemon) => this.restorePokemonImage(pokemon)));
     }
+  }
+
+  private restoreAnimationImages(animation?: MultiplayerFestaAnimation): void {
+    if (!animation) return;
+    animation.pokemon.forEach((pokemon) => this.restorePokemonImage(pokemon));
+    if (animation.transformation) {
+      this.restorePokemonImage(animation.transformation.previous);
+      this.restorePokemonImage(animation.transformation.result);
+    }
+    animation.draws?.forEach((draw) => {
+      [...draw.candidates, draw.selected].forEach((candidate) => {
+        if (candidate.pokemon) this.restorePokemonImage(candidate.pokemon);
+      });
+    });
   }
 
   private restorePokemonImage(pokemon: Pokemon): void {

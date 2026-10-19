@@ -10,6 +10,7 @@ import { isAssignableFestaItem } from '../models/festa-items';
 import { fixedFormItem, withFixedFormItem } from '../models/fixed-form-items';
 import { createTournament } from '../models/tournament';
 import { createSwissTournament, SwissTournament } from '../models/swiss';
+import { evolutionAlternatives, isEvolutionEffect } from '../models/festa-evolution';
 
 const FESTA_DISABLED_CARDS_STORAGE_KEY = 'pokefunny.festa.disabledCards';
 
@@ -25,6 +26,7 @@ export class TenPickService {
   private turnRequest = 0;
   private readonly formGroups = signal(new Map<number, PokemonCatalogEntry[]>());
   private formsRequest?: Promise<void>;
+  private readonly evolutionContext = signal<{ catalog: PokemonCatalogEntry[]; dex: typeof import('@pkmn/dex').Dex } | null>(null);
   private prefetchedTurn: { key: string; request: number; promise: Promise<TenPickTurn> } | null = null;
 
   constructor(
@@ -236,14 +238,26 @@ export class TenPickService {
   }
 
   isFestaTransformation(effect: FestaEffectType): boolean {
-    return ['reveal-zoroark', 'reveal-ditto', 'change-form', 'random-change-form'].includes(effect);
+    return isEvolutionEffect(effect) || ['reveal-zoroark', 'reveal-ditto', 'change-form', 'random-change-form'].includes(effect);
+  }
+
+  isChosenTransformation(effect: FestaEffectType): boolean {
+    return effect === 'change-form' || isEvolutionEffect(effect);
+  }
+
+  getFestaEvolutionAlternatives(pokemon: Pokemon, effect: FestaEffectType, state = this.state()): PokemonCatalogEntry[] {
+    const context = this.evolutionContext();
+    return context && state ? evolutionAlternatives(context.catalog, pokemon.id, effect, state, context.dex) : [];
   }
 
   async prepareFestaForms(): Promise<void> {
     if (!this.formsRequest) {
+      const request = this.turnRequest;
       this.formsRequest = (async () => {
         const entries = await this.pokemonService.getPokemonCatalog();
         const { Dex } = await import('@pkmn/dex');
+        if (request !== this.turnRequest) return;
+        this.evolutionContext.set({ catalog: entries, dex: Dex });
         const bases = entries.filter((entry) => entry.id < 10000).sort((a, b) => b.name.length - a.name.length);
         const speciesGroups = new Map<number, PokemonCatalogEntry[]>();
         for (const entry of entries) {
@@ -261,7 +275,7 @@ export class TenPickService {
           for (const entry of group) groups.set(entry.id, group);
         }
         this.formGroups.set(groups);
-      })().catch((error) => { this.formsRequest = undefined; throw error; });
+      })().catch((error) => { if (request === this.turnRequest) this.formsRequest = undefined; throw error; });
     }
     return this.formsRequest;
   }
@@ -277,13 +291,14 @@ export class TenPickService {
     effect ??= state?.activeFestaCard ? getFestaCard(state.activeFestaCard.cardId)?.effect : undefined;
     if (!state || !effect || !this.isFestaTransformation(effect)) return [];
     const actor = this.getCurrentPlayer(state);
-    return state.players.filter((player) => effect === 'random-change-form' || player.id === actor.id)
+    return state.players.filter((player) => effect === 'random-change-form' || effect.endsWith('-all') || player.id === actor.id)
       .flatMap((player) => player.team.map((pokemon, index) => ({ playerId: player.id, player, pokemon, index })))
-      .filter((target) => effect === 'change-form' || effect === 'random-change-form'
+      .filter((target) => isEvolutionEffect(effect!) ? this.getFestaEvolutionAlternatives(target.pokemon, effect!, state).length > 0
+        : effect === 'change-form' || effect === 'random-change-form'
         ? this.getFestaFormAlternatives(target.pokemon, state).length > 0 : true);
   }
 
-  async prepareFestaTransformation(selected?: { playerId: string; index: number }): Promise<FestaTarget | null> {
+  async prepareFestaTransformation(selected?: { playerId: string; index: number }, evolutionId?: number): Promise<FestaTarget | null> {
     const state = this.state();
     const active = state?.activeFestaCard;
     const card = active ? getFestaCard(active.cardId) : undefined;
@@ -295,12 +310,14 @@ export class TenPickService {
       if (active.target && active.replacement) {
         return targets.find((target) => target.playerId === active.target!.playerId && target.index === active.target!.index) ?? null;
       }
-      const target = card.effect === 'change-form'
+      const target = this.isChosenTransformation(card.effect)
         ? targets.find((target) => target.playerId === selected?.playerId && target.index === selected?.index)
         : targets[Math.floor(Math.random() * targets.length)];
       if (!target) return null;
-      const alternatives = this.getFestaFormAlternatives(target.pokemon, state);
+      const alternatives = isEvolutionEffect(card.effect) ? this.getFestaEvolutionAlternatives(target.pokemon, card.effect)
+        : this.getFestaFormAlternatives(target.pokemon, state);
       const id = card.effect === 'reveal-zoroark' ? 571 : card.effect === 'reveal-ditto' ? 132
+        : isEvolutionEffect(card.effect) ? (evolutionId !== undefined ? alternatives.find((entry) => entry.id === evolutionId)?.id : alternatives.length === 1 ? alternatives[0].id : undefined)
         : alternatives[Math.floor(Math.random() * alternatives.length)]?.id;
       if (id === undefined) return null;
       const pokemon = await this.pokemonService.getPokemon(id);
@@ -629,6 +646,9 @@ export class TenPickService {
     this.activeDraftId.set(null);
     this.state.set(null);
     this.error.set(null);
+    this.formsRequest = undefined;
+    this.evolutionContext.set(null);
+    this.formGroups.set(new Map());
   }
 
   openDraft(id: string): boolean {

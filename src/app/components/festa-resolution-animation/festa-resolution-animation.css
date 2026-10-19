@@ -34,3 +34,11 @@ p { margin: 0; max-width: 100%; overflow-wrap: anywhere; }
 .resolved-card.modifier-card { width: 140px; }
 figure.receiving { width: min(240px, 100%); box-sizing: border-box; }
 .receiving > img { height: 180px; }
+.evolution { display: grid; justify-items: center; gap: 12px; width: min(300px, 100%); padding: 20px; box-sizing: border-box; border-radius: 50%; background: radial-gradient(circle, #9ce9ff70, transparent 70%); }
+.evolution img { height: 220px; animation: recipient-reveal 500ms ease both; }
+.evolution.transforming img { animation: evolution-pulse 600ms ease-in-out infinite; }
+.evolution.devolution { background: radial-gradient(circle, #d8b0ff70, transparent 70%); }
+.evolution.devolution.transforming img { animation-name: devolution-pulse; }
+@keyframes evolution-pulse { 0%, 100% { transform: scale(.85); filter: brightness(1); } 50% { transform: scale(1.1); filter: brightness(0) invert(1) drop-shadow(0 0 16px #6cddff); } }
+@keyframes devolution-pulse { 0%, 100% { transform: scale(1); filter: sepia(.3); } 50% { transform: scale(.65) rotate(-12deg); filter: brightness(0) invert(1) drop-shadow(0 0 16px #b287e8); } }
+@media (prefers-reduced-motion: reduce) { .evolution img, .evolution.transforming img { animation: none; } }

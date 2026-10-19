@@ -133,7 +133,7 @@
             </div>
           </div>
         } @else if (transformationReveal(); as reveal) {
-          <article class="reroll-stage" aria-live="polite" [attr.aria-busy]="!reveal.result">
+          <article class="reroll-stage" [class.evolution-stage]="isEvolutionEffect(activeFestaCard()!.effect)" [class.devolution]="evolutionDirection(activeFestaCard()!.effect) === 'down'" aria-live="polite" [attr.aria-busy]="!reveal.result">
             @if (activeFestaCard(); as card) { <h1>{{ festaCardText(card, 'nameKey') }}</h1> }
             <p>{{ reveal.playerName }}</p>
             @if (reveal.result; as pokemon) {
@@ -149,7 +149,7 @@
               <div class="reroll-spinning">
                 <img class="artwork" [src]="reveal.previous.artwork || reveal.previous.sprite" [alt]="reveal.previous.name" />
               </div>
-              <p role="status">{{ i18n.t('gachaSpinning') }}</p>
+              <p role="status">{{ i18n.t(isEvolutionEffect(activeFestaCard()!.effect) ? (evolutionDirection(activeFestaCard()!.effect) === 'down' ? 'festaDevolving' : 'festaEvolving') : 'gachaSpinning') }}</p>
             }
           </article>
         } @else if (rerollReveal(); as reveal) {
@@ -198,22 +198,8 @@
                   @if (service.isOpponentChoiceEffect(card.effect) && festaRival(); as rival) {
                     <p class="festa-note">{{ i18n.t('festaRivalChoosesFor', { rival: rival.name, player: player?.name ?? i18n.t('player') }) }}</p>
                   }
-                  <input [placeholder]="i18n.t('searchPokemon')" [ngModel]="festaQuery()" (ngModelChange)="festaQuery.set($event)" />
-                  <div class="festa-grid">
-                    @for (choice of filteredFestaChoices(); track choice.id) {
-                      <button type="button" class="festa-pokemon" [class.selected]="selectedFestaPokemonId() === choice.id" (click)="selectFestaPokemon(choice.id)">
-                        <img [src]="choice.artwork || choice.sprite" [alt]="choice.name" />
-                        <span>{{ choice.name }}</span>
-                      </button>
-                    }
-                  </div>
-                  @if (nicknameRequired()) {
-                    <label class="nickname-entry">
-                      {{ i18n.t('draftNickname') }}
-                      <input maxlength="18" autocomplete="off" [ngModel]="draftNickname()" (ngModelChange)="draftNickname.set($event)" />
-                    </label>
-                  }
-                  <button class="pick" type="button" [disabled]="selectedFestaPokemonId() === null || !nicknameReady()" (click)="confirmFestaPokemon()">{{ i18n.t('festaConfirm') }}</button>
+                  <app-pokemon-choice [choices]="festaChoices()" [requireNickname]="nicknameRequired()" [busy]="service.loadingTurn()"
+                    (picked)="confirmFestaPokemon($event)" />
                 </div>
               } @else if (activeModifierRule(); as rule) {
                 <div class="festa-resolution">
@@ -290,12 +276,23 @@
                       <img [src]="preview.pokemon.artwork || preview.pokemon.sprite" [alt]="preview.pokemon.name" />
                       <strong>{{ preview.playerName }} - {{ preview.pokemon.name }}</strong>
                     </div>
-                  } @else if (card.effect === 'change-form') {
+                  } @else if (evolutionTarget(); as target) {
+                    <h2>{{ i18n.t('festaChooseEvolution') }}</h2>
+                    <div class="festa-grid compact">
+                      @for (choice of evolutionChoices(); track choice.id) {
+                        <button type="button" class="festa-pokemon" (click)="transformFestaPokemon(target, choice.id)">
+                          <img [src]="choice.artwork || choice.sprite" [alt]="choice.name" /><span>{{ choice.name }}</span>
+                        </button>
+                      }
+                    </div>
+                    <button type="button" (click)="evolutionTarget.set(null)">{{ i18n.t('cancel') }}</button>
+                  } @else if (service.isChosenTransformation(card.effect)) {
                     <div class="festa-grid compact">
                       @for (pick of festaTransformationTargets(); track pick.playerId + ':' + pick.index) {
-                        <button type="button" class="festa-pokemon" (click)="transformFestaPokemon(pick)">
+                        <button type="button" class="festa-pokemon" (click)="chooseTransformation(pick)">
                           <img [src]="pick.pokemon.artwork || pick.pokemon.sprite" [alt]="pick.pokemon.name" />
                           <span>{{ pick.pokemon.name }}</span>
+                          @if (card.effect.endsWith('-all')) { <small>{{ pick.player.name }}</small> }
                         </button>
                       }
                     </div>

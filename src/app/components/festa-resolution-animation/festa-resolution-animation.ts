@@ -37,6 +37,7 @@ export class FestaResolutionAnimation {
       .replace(/^Carta resuelta$/, 'Card resolved');
   });
   readonly reducedMotion = signal(false);
+  readonly transforming = computed(() => !!this.animation().transformation && !this.reducedMotion() && this.elapsed() < 1500);
   readonly rolling = computed(() => !this.reducedMotion() && !!this.animation().draws?.length && this.elapsed() < (this.animation().application ? 1500 : 2100));
 
   constructor() {

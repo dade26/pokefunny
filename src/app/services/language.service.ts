@@ -2,6 +2,19 @@ import { DOCUMENT } from '@angular/common';
 import { Injectable, inject, signal } from '@angular/core';
 
 const en = {
+  festaEvolveName: 'Upgrade!',
+  festaEvolveDescription: 'Choose one of your Pokémon to evolve one stage, including Mega Evolution. You choose the evolution too.',
+  festaDevolveName: 'So nostalgic!',
+  festaDevolveDescription: 'Choose one of your Pokémon to devolve one stage. Mega Pokémon return to their normal form.',
+  festaEvolveAllName: 'Upgrade! For everyone',
+  festaEvolveAllDescription: 'Choose one Pokémon from any team to evolve one stage, including Mega Evolution. You choose the evolution too.',
+  festaDevolveAllName: 'So nostalgic! For everyone',
+  festaDevolveAllDescription: 'Choose one Pokémon from any team to devolve one stage. Mega Pokémon return to their normal form.',
+  pokemonSearchHint: 'Name or Pokédex number',
+  pokemonNicknameOptional: '(optional)',
+  festaChooseEvolution: 'Choose the evolution',
+  festaEvolving: 'Evolving…',
+  festaDevolving: 'Turning back time…',
   info: 'Info',
   infoAboutTitle: 'A project by dade',
   infoAboutDescription: 'Pokefunny brings together Pokémon games: build teams in Ten Pick, play with friends online and grow your collection in PokeGacha.',
@@ -360,6 +373,19 @@ export type TranslationKey = keyof typeof en;
 export type Language = 'en' | 'es';
 
 const es: Record<TranslationKey, string> = {
+  festaEvolveName: '¡Mejora!',
+  festaEvolveDescription: 'Elige uno de tus Pokémon y evoluciónalo un paso, incluida la megaevolución. También eliges la evolución.',
+  festaDevolveName: '¡Qué nostalgia!',
+  festaDevolveDescription: 'Elige uno de tus Pokémon e involuciónalo un paso. Si es mega, vuelve a su forma normal.',
+  festaEvolveAllName: '¡Mejora! Para todos',
+  festaEvolveAllDescription: 'Elige un Pokémon de cualquier equipo y evoluciónalo un paso, incluida la megaevolución. También eliges la evolución.',
+  festaDevolveAllName: '¡Qué nostalgia! Para todos',
+  festaDevolveAllDescription: 'Elige un Pokémon de cualquier equipo e involuciónalo un paso. Si es mega, vuelve a su forma normal.',
+  pokemonSearchHint: 'Nombre o número de Pokédex',
+  pokemonNicknameOptional: '(opcional)',
+  festaChooseEvolution: 'Elige la evolución',
+  festaEvolving: 'Evolucionando…',
+  festaDevolving: 'Volviendo atrás en el tiempo…',
   info: 'Info',
   infoAboutTitle: 'Un proyecto de dade',
   infoAboutDescription: 'Pokefunny reúne juegos de Pokémon: crea equipos en Ten Pick, juega con amigos online y amplía tu colección en PokeGacha.',

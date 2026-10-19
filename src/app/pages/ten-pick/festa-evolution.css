@@ -1,0 +1,7 @@
+.evolution-stage .reroll-spinning { border-radius: 50%; background: radial-gradient(circle, #9ce9ff70, transparent 70%); }
+.evolution-stage .reroll-spinning .artwork { animation: evolution-pulse 600ms ease-in-out infinite; }
+.evolution-stage.devolution .reroll-spinning { background: radial-gradient(circle, #d8b0ff70, transparent 70%); }
+.evolution-stage.devolution .reroll-spinning .artwork { animation-name: devolution-pulse; }
+@keyframes evolution-pulse { 0%, 100% { transform: scale(.85); filter: brightness(1); } 50% { transform: scale(1.1); filter: brightness(0) invert(1) drop-shadow(0 0 16px #6cddff); } }
+@keyframes devolution-pulse { 0%, 100% { transform: scale(1); filter: sepia(.3); } 50% { transform: scale(.65) rotate(-12deg); filter: brightness(0) invert(1) drop-shadow(0 0 16px #b287e8); } }
+@media (prefers-reduced-motion: reduce) { .evolution-stage .reroll-spinning .artwork { animation: none; } }

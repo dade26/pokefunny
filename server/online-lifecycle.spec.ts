@@ -140,14 +140,14 @@ describe('Online room lifecycle over Socket.IO', () => {
       await nextEvent(host, 'roomState', state => !state.festaAnimation);
       resolving = await command(host, 'reconnectHost', { roomCode: created.roomCode, hostToken: created.hostToken });
     }
-    if (resolving.state.draft.activeFestaCard) {
+    if (!resolving.state.festaAnimation && resolving.state.draft.activeFestaCard) {
       const resolver = connections.get(resolving.state.activePlayerId)!;
       const mobile = await command(resolver.socket, 'joinRoom', { roomCode: created.roomCode, playerToken: resolver.token });
       const controls = mobile.state.controls;
       const actionId = 'resolve-festa';
       switch (controls.kind) {
         case 'festa-pokemon-choice': await command(resolver.socket, 'resolveFestaPokemon', { pokemonId: controls.choices[0].id, actionId }); break;
-        case 'festa-form-choice': await command(resolver.socket, 'resolveFestaTransformation', { target: controls.targets[0].key, actionId }); break;
+        case 'festa-form-choice': await command(resolver.socket, 'resolveFestaTransformation', { target: controls.targets[0].key, evolutionId: controls.targets[0].alternatives?.[0]?.id, actionId }); break;
         case 'festa-modifier': await command(resolver.socket, 'resolveFestaModifier', { target: controls.targets[0].key, value: controls.values[0]?.id ?? '', actionId }); break;
         case 'festa-reroll': await command(resolver.socket, 'resolveFestaReroll', { teamIndex: 0, actionId }); break;
         case 'festa-trade-any': await command(resolver.socket, 'resolveFestaTrade', { first: `${a.playerId}:0`, second: `${b.playerId}:0`, actionId }); break;

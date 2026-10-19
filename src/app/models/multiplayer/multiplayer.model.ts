@@ -42,6 +42,7 @@ export interface MultiplayerFestaAnimation {
   cardId: string;
   endsAt: number;
   application?: { kind: 'item' | 'ability' | 'move'; value: string };
+  transformation?: { direction: 'up' | 'down'; previous: Pokemon; result: Pokemon };
   kind?: 'rival' | 'resolved';
   draws?: MultiplayerFestaDraw[];
   choosingPlayer?: MultiplayerFestaParticipant;
@@ -85,7 +86,7 @@ export type MultiplayerControls =
   | { kind: 'turn-result'; turnId: string; finalDraft: boolean }
   | { kind: 'festa-revealed'; cardId: string }
   | { kind: 'festa-pokemon-choice'; cardId: string; choices: Pokemon[] }
-  | { kind: 'festa-form-choice'; cardId: string; targets: { key: string; playerName: string; pokemon: Pokemon }[] }
+  | { kind: 'festa-form-choice'; cardId: string; targets: { key: string; playerName: string; pokemon: Pokemon; alternatives?: Pokemon[] }[] }
   | { kind: 'festa-modifier'; cardId: string; modifierKind: 'item' | 'move' | 'ability'; targetMode: 'choose' | 'random'; randomValue: boolean; targets: { key: string; playerName: string; pokemon: Pokemon }[]; values: { id: string; name: string; es?: string }[] }
   | { kind: 'festa-reroll'; cardId: string; team: Pokemon[] }
   | { kind: 'festa-trade-any'; cardId: string }

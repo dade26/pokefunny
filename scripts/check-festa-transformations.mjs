@@ -69,7 +69,6 @@ try {
       assert.deepEqual(pending.replacement.moveStickers, ['Surf']);
       if (cardId === 'reveal-ditto') {
         await page.reload();
-        await page.getByRole('button', { name: 'Resolver carta', exact: true }).click();
         await page.locator('.reroll-result').waitFor();
         assert.deepEqual((await saved()).activeFestaCard, pending);
       }

@@ -20,12 +20,14 @@ import { FestaResolutionAnimation } from '../../components/festa-resolution-anim
 import { MultiplayerFestaAnimation } from '../../models/multiplayer/multiplayer.model';
 import { DraftState } from '../../models/pokemon.model';
 import { FestaCatalogEntry, festaModifierRule, normalizeFestaName } from '../../models/festa-modifiers';
+import { PokemonChoice } from '../../components/pokemon-choice/pokemon-choice';
+import { evolutionDirection, isEvolutionEffect } from '../../models/festa-evolution';
 
 @Component({
   selector: 'app-ten-pick',
-  imports: [FormsModule, RouterLink, DraftOrder, TeamList, TenPickResult, LucideChevronDown, LucideTrophy, FestaCardView, CompetitionSetup, FestaResolutionAnimation],
+  imports: [FormsModule, RouterLink, DraftOrder, TeamList, TenPickResult, LucideChevronDown, LucideTrophy, FestaCardView, CompetitionSetup, FestaResolutionAnimation, PokemonChoice],
   templateUrl: './ten-pick.html',
-  styleUrls: ['./ten-pick.css', './draft-filters.css', './monotype.css', './festa-rival.css', '../../components/team-list/desktop-board.css'],
+  styleUrls: ['./ten-pick.css', './draft-filters.css', './monotype.css', './festa-rival.css', './festa-evolution.css', '../../components/team-list/desktop-board.css'],
   host: { '(document:click)': 'closeFilters($event)', '(document:keydown.escape)': 'closeFilters()' },
 })
 export class TenPick implements OnInit {
@@ -85,6 +87,10 @@ export class TenPick implements OnInit {
   readonly rerollError = signal(false);
   readonly transformationReveal = signal<{ playerName: string; previous: Pokemon; result?: Pokemon } | null>(null);
   readonly transformationError = signal(false);
+  readonly evolutionTarget = signal<{ playerId: string; index: number } | null>(null);
+  readonly evolutionChoices = signal<Pokemon[]>([]);
+  readonly isEvolutionEffect = isEvolutionEffect;
+  readonly evolutionDirection = evolutionDirection;
   readonly festaTransformationTargets = computed(() => this.tenPickService.getFestaTransformationTargets());
   readonly festaChoicesLoading = signal(false);
   readonly festaChoicesError = signal(false);
@@ -95,8 +101,6 @@ export class TenPick implements OnInit {
   readonly festaTargetRolling = signal(false);
   readonly festaTargetRevealed = signal(false);
   readonly festaTargetPreview = signal<{ playerName: string; pokemon: Pokemon } | null>(null);
-  readonly festaQuery = signal('');
-  readonly selectedFestaPokemonId = signal<number | null>(null);
   readonly selectedTradeFirst = signal<string | null>(null);
   readonly selectedTradeSecond = signal<string | null>(null);
   readonly festaItems = signal<FestaCatalogEntry[]>([]);
@@ -115,10 +119,6 @@ export class TenPick implements OnInit {
   readonly festaModifierTargets = computed(() => this.tenPickService.getFestaModifierTargets());
   readonly visibleFestaItems = computed(() => this.filterCatalog(this.festaItems(), this.festaItemQuery()).slice(0, 80));
   readonly visibleFestaMoves = computed(() => this.filterCatalog(this.festaMoves(), this.festaMoveQuery()).slice(0, 80));
-  readonly filteredFestaChoices = computed(() => {
-    const query = this.festaQuery().trim().toLowerCase();
-    return this.festaChoices().filter((pokemon) => !query || pokemon.name.toLowerCase().includes(query));
-  });
   readonly allPickedPokemon = computed(() => {
     const state = this.state();
     return state?.players.flatMap((player) => player.team.map((pokemon, index) => ({ player, pokemon, index, key: `${player.id}:${index}` }))) ?? [];
@@ -133,6 +133,16 @@ export class TenPick implements OnInit {
   });
 
   constructor() {
+    effect(() => {
+      const state = this.state();
+      const active = state?.activeFestaCard;
+      if (!state || !active?.target || !active.replacement || this.transformationReveal() || this.service.loadingTurn()) return;
+      const card = this.activeFestaCard();
+      if (!card || !this.service.isFestaTransformation(card.effect)) return;
+      const player = state.players.find((player) => player.id === active.target!.playerId);
+      const previous = player?.team[active.target.index];
+      if (player && previous) this.transformationReveal.set({ playerName: player.name, previous, result: active.replacement });
+    });
     effect((onCleanup) => {
       this.festaChoicesRetry();
       const active = this.state()?.activeFestaCard;
@@ -173,6 +183,11 @@ export class TenPick implements OnInit {
     this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
       this.modifierAnimation.set(null);
       this.animationBefore.set(null);
+      this.transformationReveal.set(null);
+      this.rerollReveal.set(null);
+      this.transformationError.set(false);
+      this.rerollError.set(false);
+      this.clearFestaSelection();
       const id = params.get('draftId');
       if (!id) {
         this.tenPickService.reset();
@@ -324,8 +339,8 @@ export class TenPick implements OnInit {
     this.tenPickService.startFestaResolution();
     if (this.tenPickService.isFestaTransformation(card.effect)) {
       const targets = this.festaTransformationTargets();
-      if (card.effect !== 'change-form' || targets.length === 1) {
-        await this.transformFestaPokemon(card.effect === 'change-form' ? targets[0] : undefined);
+      if (!this.tenPickService.isChosenTransformation(card.effect) || targets.length === 1) {
+        await this.chooseTransformation(this.tenPickService.isChosenTransformation(card.effect) ? targets[0] : undefined);
       }
       return;
     }
@@ -338,10 +353,6 @@ export class TenPick implements OnInit {
     if (card.effect === 'trade-last' && (!this.currentPlayer()?.team.length || !this.otherPickedPokemon().length)) {
       this.tenPickService.resolveFestaNoEffect('Last Pick Trade could not resolve: no valid opposing Pokemon.');
     }
-  }
-
-  selectFestaPokemon(id: number): void {
-    this.selectedFestaPokemonId.set(id);
   }
 
   nicknameRequired(): boolean {
@@ -435,16 +446,36 @@ export class TenPick implements OnInit {
     }
   }
 
-  async confirmFestaPokemon(): Promise<void> {
-    const id = this.selectedFestaPokemonId();
-    if (id == null || this.service.loadingTurn() || !this.nicknameReady()) return;
+  async confirmFestaPokemon(selection: { pokemon: Pokemon; nickname: string }): Promise<void> {
+    if (this.service.loadingTurn() || this.nicknameRequired() && !selection.nickname.trim()) return;
     try {
-      await this.tenPickService.resolveFestaPokemonChoice(id, this.draftNickname());
-      this.draftNickname.set('');
+      await this.tenPickService.resolveFestaPokemonChoice(selection.pokemon.id, selection.nickname);
       this.clearFestaSelection();
     } catch {
       this.festaChoicesError.set(true);
     }
+  }
+
+  async chooseTransformation(selected?: { playerId: string; index: number }): Promise<void> {
+    const card = this.activeFestaCard();
+    if (!card || this.service.loadingTurn()) return;
+    if (!isEvolutionEffect(card.effect) || !selected) {
+      await this.transformFestaPokemon(selected);
+      return;
+    }
+    const target = this.festaTransformationTargets().find((target) => target.playerId === selected.playerId && target.index === selected.index);
+    if (!target) return;
+    const entries = this.service.getFestaEvolutionAlternatives(target.pokemon, card.effect);
+    if (entries.length === 1) {
+      await this.transformFestaPokemon(selected, entries[0].id);
+      return;
+    }
+    try {
+      const choices = await Promise.all(entries.map((entry) => this.pokemonService.getPokemon(entry.id)));
+      if (this.destroyRef.destroyed || this.activeFestaCard() !== card) return;
+      this.evolutionChoices.set(choices);
+      this.evolutionTarget.set(selected);
+    } catch { this.transformationError.set(true); }
   }
 
   async rerollPick(index: number): Promise<void> {
@@ -468,13 +499,13 @@ export class TenPick implements OnInit {
     }
   }
 
-  async transformFestaPokemon(selected?: { playerId: string; index: number }): Promise<void> {
+  async transformFestaPokemon(selected?: { playerId: string; index: number }, evolutionId?: number): Promise<void> {
     if (this.service.loadingTurn() || this.transformationReveal() || this.festaTargetRolling()) return;
     this.transformationError.set(false);
     const draftId = this.service.activeDraftId();
     try {
       const targets = this.festaTransformationTargets();
-      const target = await this.tenPickService.prepareFestaTransformation(selected);
+      const target = await this.tenPickService.prepareFestaTransformation(selected, evolutionId);
       if (this.destroyRef.destroyed || this.service.activeDraftId() !== draftId) return;
       if (!target) { this.transformationError.set(true); return; }
       const active = this.state()?.activeFestaCard;
@@ -540,6 +571,8 @@ export class TenPick implements OnInit {
 
   private clearFestaSelection(): void {
     this.festaChoices.set([]);
+    this.evolutionTarget.set(null);
+    this.evolutionChoices.set([]);
     this.festaChoicesError.set(false);
     this.festaChoicesLoading.set(false);
     this.festaRivalRolling.set(false);
@@ -548,8 +581,6 @@ export class TenPick implements OnInit {
     this.festaTargetRolling.set(false);
     this.festaTargetRevealed.set(false);
     this.festaTargetPreview.set(null);
-    this.festaQuery.set('');
-    this.selectedFestaPokemonId.set(null);
     this.selectedTradeFirst.set(null);
     this.selectedTradeSecond.set(null);
     this.festaItemQuery.set('');

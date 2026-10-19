@@ -1,0 +1,27 @@
+<label class="search-label">{{ i18n.t('searchPokemon') }}
+  <input type="search" autocomplete="off" [placeholder]="i18n.t('pokemonSearchHint')" [ngModel]="query()" (ngModelChange)="query.set($event)" />
+</label>
+<div class="choice-grid">
+  @for (pokemon of filtered(); track pokemon.id) {
+    <button type="button" [disabled]="busy()" (click)="select(pokemon)">
+      <img loading="lazy" [src]="pokemon.artwork || pokemon.sprite" [alt]="pokemon.name" />
+      <strong>{{ pokemon.name }}</strong><small>#{{ pokemon.id }}</small>
+    </button>
+  } @empty { <p role="status">{{ i18n.t('onlineNoResults') }}</p> }
+</div>
+<dialog #dialog [attr.aria-label]="i18n.t('onlineChoosePokemon')" (cancel)="busy() ? $event.preventDefault() : selected.set(null)" (click)="onDialogClick($event)">
+  <form (submit)="$event.preventDefault(); confirm()">
+    @if (selected(); as pokemon) {
+      <img class="preview" [src]="pokemon.artwork || pokemon.sprite" [alt]="pokemon.name" />
+      <h2>{{ pokemon.name }}</h2>
+    }
+    <label>{{ i18n.t('draftNickname') }} {{ requireNickname() ? '*' : i18n.t('pokemonNicknameOptional') }}
+      <input autofocus maxlength="18" autocomplete="off" [disabled]="busy()" [required]="requireNickname()" [ngModel]="nickname()" (ngModelChange)="nickname.set($event)" name="nickname" />
+    </label>
+    <div class="actions">
+      <button type="button" [disabled]="busy()" (click)="close()">{{ i18n.t('cancel') }}</button>
+      <button type="submit" class="confirm" [disabled]="busy() || requireNickname() && !nickname().trim()">{{ i18n.t(busy() ? 'loading' : 'festaConfirm') }}</button>
+    </div>
+    <ng-content />
+  </form>
+</dialog>

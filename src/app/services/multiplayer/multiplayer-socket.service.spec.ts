@@ -42,6 +42,25 @@ describe('Online mobile identity and room deletion', () => {
     expect(socket.emit).toHaveBeenLastCalledWith('joinRoom', expect.objectContaining({ playerToken: 'token', favoritePokemon: 'vivillon-ocean' }), expect.any(Function));
   });
 
+  it('restores images in shared evolution animations and branching evolution choices', async () => {
+    await service.joinRoom('TEST12', 'David');
+    const pokemon = (id: number) => ({ id, name: String(id), sprite: '', artwork: '', types: [] });
+    const animation = { cardId: 'evolve', endsAt: 1, pokemon: [pokemon(10034)], message: '',
+      transformation: { direction: 'up', previous: pokemon(6), result: pokemon(10034) },
+      draws: [{ kind: 'form', candidates: [{ name: 'Mega X', pokemon: pokemon(10034) }], selected: { name: 'Mega Y', pokemon: pokemon(10035) } }] };
+    events['privatePlayerState']({ ...playerState, festaAnimation: animation, controls: {
+      kind: 'festa-form-choice', cardId: 'evolve', targets: [{ key: 'p1:0', playerName: 'David', pokemon: pokemon(6), alternatives: [pokemon(10034), pokemon(10035)] }],
+    } });
+    expect(service.playerState()!.festaAnimation!.transformation!.previous.artwork).toBeTruthy();
+    expect(service.playerState()!.festaAnimation!.transformation!.result.artwork).toBeTruthy();
+    expect(service.playerState()!.festaAnimation!.draws![0].selected.pokemon!.artwork).toBeTruthy();
+    const controls = service.playerState()!.controls;
+    if (controls?.kind !== 'festa-form-choice') throw new Error('Missing evolution choices');
+    expect(controls.targets[0].alternatives!.every((choice) => !!choice.artwork)).toBe(true);
+    events['roomState']({ roomCode: 'TEST12', festaAnimation: structuredClone(animation) });
+    expect(service.roomState()!.festaAnimation!.transformation!.previous.artwork).toBeTruthy();
+  });
+
   it('clears sessions on deletion and ignores any late state snapshots', async () => {
     await service.joinRoom('TEST12', 'David');
     localStorage.setItem('pokefunny.multiplayer.host.TEST12', 'host');

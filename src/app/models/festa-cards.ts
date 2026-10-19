@@ -20,6 +20,14 @@ export const FESTA_CARDS: FestaCard[] = [
   ] as const).map(([effect, name, description, key]) => ({
     id: effect, effect, name, description, nameKey: `${key}Name`, descriptionKey: `${key}Description`, consumesPick: false,
   })),
+  ...([
+    ['evolve', 'Upgrade!', 'Choose one of your Pokemon to evolve one stage, including Mega Evolution.', 'festaEvolve'],
+    ['devolve', 'So nostalgic!', 'Choose one of your Pokemon to devolve one stage. Mega Pokemon return to normal.', 'festaDevolve'],
+    ['evolve-all', 'Upgrade! For everyone', 'Choose a Pokemon from any team to evolve one stage, including Mega Evolution.', 'festaEvolveAll'],
+    ['devolve-all', 'So nostalgic! For everyone', 'Choose a Pokemon from any team to devolve one stage. Mega Pokemon return to normal.', 'festaDevolveAll'],
+  ] as const).map(([effect, name, description, key]) => ({
+    id: effect, effect, name, description, nameKey: `${key}Name`, descriptionKey: `${key}Description`, consumesPick: false,
+  })),
   {
     id: 'first-stage',
     name: 'First-stage Pokemon',

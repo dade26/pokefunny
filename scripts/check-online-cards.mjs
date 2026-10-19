@@ -29,7 +29,10 @@ for (const [browserType, width] of [[chromium, 1280], [webkit, 390]]) {
   const browser = await browserType.launch();
   try {
     const page = await browser.newPage({ viewport: { width, height: 844 } });
-    await page.addInitScript(() => localStorage.setItem('pokefunny.favoritePokemon', '1'));
+    await page.addInitScript(() => {
+      localStorage.setItem('pokefunny.favoritePokemon', '1');
+      localStorage.setItem('pokefunny.language', 'es');
+    });
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
     // Do not connect the test UI to the production server.
@@ -118,7 +121,7 @@ for (const [browserType, width] of [[chromium, 1280], [webkit, 390]]) {
     const stageBox = await page.locator('.stage').boundingBox();
     const teamsBox = await page.locator('.teams-column').boundingBox();
     if (width > 1000) {
-      assert(orderBox.x + orderBox.width <= stageBox.x, 'Order must be left of the turn');
+      assert(orderBox.y + orderBox.height <= stageBox.y && Math.abs(orderBox.x - stageBox.x) < 1, 'Order must be above the turn');
       assert(stageBox.x + stageBox.width <= teamsBox.x, 'Teams must be right of the turn');
     } else {
       assert(stageBox.y < orderBox.y && stageBox.y < teamsBox.y, 'Mobile must show the turn first');

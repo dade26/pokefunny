@@ -20,6 +20,7 @@ import { assignMonotypes } from '../src/app/models/monotype';
 import { festaModifierRule } from '../src/app/models/festa-modifiers';
 import { isAssignableFestaItem } from '../src/app/models/festa-items';
 import { fixedFormItem, withFixedFormItem } from '../src/app/models/fixed-form-items';
+import { evolutionAlternatives, isEvolutionEffect, evolutionDirection } from '../src/app/models/festa-evolution';
 
 interface CatalogEntry {
   id: number;
@@ -170,6 +171,7 @@ export class MultiplayerGameEngine {
       return;
     }
     if ((card.effect === 'change-form' && !(await this.formTargets(draft, false)).length)
+      || (isEvolutionEffect(card.effect) && !(await this.evolutionTargets(draft, card.effect)).length)
       || (festaModifierRule(card.effect) && !this.modifierTargets(draft, card.effect).length)) {
       room.draft = this.withHistory({ ...draft, activeFestaCard: undefined }, `${card.name} no tuvo objetivos válidos.`);
       this.bump(room);
@@ -189,14 +191,25 @@ export class MultiplayerGameEngine {
     this.markAction(room, actionId);
   }
 
-  async resolveTransformation(room: GameRoom, playerId: string, targetValue: string, actionId?: string): Promise<void> {
+  async resolveTransformation(room: GameRoom, playerId: string, targetValue: string, actionId?: string, evolutionId?: number): Promise<void> {
     this.assertUniqueAction(room, actionId);
     const draft = this.requireDraft(room);
     const active = draft.activeFestaCard;
-    if (!active || active.cardId !== 'change-form' || active.phase !== 'resolving' || active.resolvingPlayerId !== playerId) {
+    const card = active ? getFestaCard(active.cardId) : undefined;
+    if (!active || !card || (card.effect !== 'change-form' && !isEvolutionEffect(card.effect)) || active.phase !== 'resolving' || active.resolvingPlayerId !== playerId) {
       throw new MultiplayerGameError('No puedes resolver este cambio de forma.');
     }
     const target = this.parsePick(targetValue);
+    if (isEvolutionEffect(card.effect)) {
+      const targets = await this.evolutionTargets(draft, card.effect);
+      const chosen = targets.find((candidate) => candidate.key === targetValue);
+      const entry = chosen?.alternatives.find((candidate) => candidate.id === evolutionId) ?? (evolutionId === undefined && chosen?.alternatives.length === 1 ? chosen.alternatives[0] : undefined);
+      if (!chosen || !entry) throw new MultiplayerGameError('Elige una evolución válida.');
+      const catalogEntry = (await this.catalog()).find((candidate) => candidate.id === entry.id)!;
+      this.replaceTeamPokemon(room, target.playerId, target.index, this.transformedPokemon(chosen.pokemon, catalogEntry));
+      this.markAction(room, actionId);
+      return;
+    }
     if (target.playerId !== playerId) throw new MultiplayerGameError('Ese Pokémon no pertenece a tu equipo.');
     await this.applyFormChange(room, target.playerId, target.index);
     this.markAction(room, actionId);
@@ -406,6 +419,9 @@ export class MultiplayerGameEngine {
       if (card.effect === 'change-form') {
         return { kind: 'festa-form-choice', cardId: active.cardId, targets: await this.formTargets(draft, false) };
       }
+      if (isEvolutionEffect(card.effect)) {
+        return { kind: 'festa-form-choice', cardId: active.cardId, targets: await this.evolutionTargets(draft, card.effect) };
+      }
       const modifierRule = festaModifierRule(card.effect);
       if (modifierRule) {
         return {
@@ -544,6 +560,8 @@ export class MultiplayerGameEngine {
       });
     }
     room.festaAnimation = { cardId, kind: 'resolved', endsAt: Date.now() + 3000, pokemon: changed.map((pick) => pick.pokemon), draws,
+      transformation: card && isEvolutionEffect(card.effect) && selected && previous.get(selected.key)
+        ? { direction: evolutionDirection(card.effect), previous: previous.get(selected.key)!, result: selected.pokemon } : undefined,
       application: rule && selected ? { kind: rule.kind, value: rule.kind === 'item'
         ? (typeof selected.pokemon.heldItem === 'string' ? selected.pokemon.heldItem : selected.pokemon.heldItem?.name) ?? ''
         : rule.kind === 'ability' ? selected.pokemon.abilityOverride ?? '' : selected.pokemon.moveStickers?.at(-1) ?? '' } : undefined,
@@ -663,6 +681,17 @@ export class MultiplayerGameEngine {
       this.formAlternatives(catalog, pokemon, draft, Dex).length
         ? [{ key: `${player.id}:${index}`, playerName: player.name, pokemon }]
         : []));
+  }
+
+  private async evolutionTargets(draft: DraftState, effect: FestaEffectType) {
+    const catalog = await this.catalog();
+    const { Dex } = await import('@pkmn/dex');
+    const actor = this.currentPlayer(draft);
+    return draft.players.filter((player) => effect.endsWith('-all') || player.id === actor.id)
+      .flatMap((player) => player.team.flatMap((pokemon, index) => {
+        const alternatives = evolutionAlternatives(catalog, pokemon.id, effect, draft, Dex).map((entry) => this.toPokemon(entry));
+        return alternatives.length ? [{ key: `${player.id}:${index}`, playerName: player.name, pokemon, alternatives }] : [];
+      }));
   }
 
   private formAlternatives(catalog: CatalogEntry[], pokemon: Pokemon, draft: DraftState, dex: typeof import('@pkmn/dex').Dex): CatalogEntry[] {
