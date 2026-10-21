@@ -3,10 +3,10 @@ import { FestaCard as FestaCardModel, FestaEffectType } from '../../models/pokem
 import { LanguageService, TranslationKey } from '../../services/language.service';
 
 const FESTA_CARD_COVERS: Record<FestaEffectType, { id: number; name: string }> = {
-  'evolve': { id: 10, name: 'Caterpie' },
-  'devolve': { id: 133, name: 'Eevee' },
-  'evolve-all': { id: 10, name: 'Caterpie' },
-  'devolve-all': { id: 133, name: 'Eevee' },
+  'evolve': { id: 311, name: 'Plusle' },
+  'devolve': { id: 312, name: 'Minun' },
+  'evolve-all': { id: 311, name: 'Plusle' },
+  'devolve-all': { id: 312, name: 'Minun' },
   'reveal-zoroark': { id: 571, name: 'Zoroark' },
   'reveal-ditto': { id: 132, name: 'Ditto' },
   'change-form': { id: 52, name: 'Meowth' },
