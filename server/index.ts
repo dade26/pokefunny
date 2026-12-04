@@ -9,6 +9,7 @@ import { MultiplayerGameEngine, MultiplayerGameError } from './multiplayer-game-
 import { GameRoom, InMemoryRoomRepository, RoomPlayer } from './room-repository';
 import { favoritePokemonImage } from '../src/app/models/favorite-pokemon';
 import { getFestaCard } from '../src/app/models/festa-cards';
+import { attachVaultServer } from './liars-vault-server';
 
 const port = Number(process.env['MULTIPLAYER_PORT'] ?? process.env['PORT'] ?? 3000);
 const clientOrigin = process.env['CLIENT_ORIGIN'] ?? 'http://localhost:4200';
@@ -18,6 +19,7 @@ app.use(cors({ origin: clientOrigin, credentials: true }));
 app.get('/health', (_request, response) => response.json({
   ok: true,
   gameEngineVersion: 5,
+  liarsVaultVersion: 1,
   revision: process.env['RENDER_GIT_COMMIT'] ?? process.env['COMMIT_SHA'] ?? 'local',
 }));
 
@@ -28,6 +30,7 @@ const io = new Server(httpServer, {
 
 const rooms = new InMemoryRoomRepository();
 const engine = new MultiplayerGameEngine();
+attachVaultServer(io, rooms);
 
 io.on('connection', (socket) => {
   socket.on('createRoom', async (setup: Partial<MultiplayerSetup>, callback) => {
@@ -341,7 +344,7 @@ async function emitRoom(room: GameRoom): Promise<void> {
 
 async function requireRoom(roomCode: string | undefined): Promise<GameRoom> {
   const room = roomCode ? await rooms.get(roomCode) : undefined;
-  if (!room) throw new MultiplayerGameError('Sala inexistente.');
+  if (!room || room.game === 'liars-vault') throw new MultiplayerGameError('Sala inexistente.');
   return room;
 }
 

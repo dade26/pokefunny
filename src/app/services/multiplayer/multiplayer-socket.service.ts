@@ -9,6 +9,7 @@ import {
 import { DraftState, Pokemon } from '../../models/pokemon.model';
 import { pokemonArtworkUrl } from '../../models/pokemon-images';
 import { FavoritePokemonService } from '../favorite-pokemon.service';
+import { multiplayerEndpoint } from './multiplayer-endpoint';
 
 interface Ack<T> {
   ok: boolean;
@@ -39,9 +40,7 @@ export class MultiplayerSocketService {
 
   connect(): Socket {
     if (this.socket) return this.socket;
-    const url = (globalThis as { ngMultiplayerUrl?: string }).ngMultiplayerUrl
-      ?? localStorage.getItem('pokefunny.multiplayer.url')
-      ?? location.origin;
+    const url = multiplayerEndpoint();
     this.socket = io(url, { transports: ['websocket', 'polling'] });
     this.socket.on('connect', () => {
       this.connected.set(true);

@@ -5,6 +5,13 @@ import { PokemonService } from './pokemon.service';
 import { PokepasteService } from './pokepaste.service';
 
 describe('PokepasteService', () => {
+  it('preserves Vault training moves and an unrestricted ability in PokéPaste', async () => {
+    const pokemon: Pokemon = { id: 1, name: 'Bulbasaur', sprite: '', artwork: '', types: ['grass'],
+      moveStickers: ['Thunderbolt'], abilityOverride: 'Levitate' };
+    const text = await TestBed.inject(PokepasteService).createText([pokemon]);
+    expect(text).toContain('Ability: Levitate');
+    expect(text).toContain('\n- Thunderbolt');
+  });
   const details = [
     ['darkrai', 'bad-dreams'],
     ['fezandipiti', 'toxic-chain'],

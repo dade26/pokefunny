@@ -2,6 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { Pokemon } from '../models/pokemon.model';
 import { PokemonService } from './pokemon.service';
 import { fixedFormItem } from '../models/fixed-form-items';
+import { toShowdownSpeciesName } from '../models/pokemon-dex';
 
 export class PokepasteError extends Error {
   constructor(readonly key: 'unknownForm' | 'unknownAbility', readonly pokemonName: string) {
@@ -18,7 +19,7 @@ export class PokepasteService {
     const { Dex } = await import('@pkmn/dex');
     const sets = await Promise.all(team.map(async (pokemon) => {
       const detail = await this.pokemonService.getDetail(pokemon.id);
-      let species = Dex.species.get(this.toShowdownSpeciesName(detail.name));
+      let species = Dex.species.get(toShowdownSpeciesName(detail.name));
       if (!species.exists && detail.is_default) {
         species = Dex.species.get(detail.species.name);
       }
@@ -50,7 +51,8 @@ export class PokepasteService {
       const name = nickname ? `${nickname} (${exportSpecies.name})` : exportSpecies.name;
       const shiny = pokemon.shiny ? '\nShiny: Yes' : '';
       const abilityText = ability?.exists ? `\nAbility: ${ability.name}` : '';
-      return `${name}${gender}${item}${abilityText}${shiny}`;
+      const moves = [...new Set(pokemon.moveStickers ?? [])].slice(-4).map((move) => `\n- ${Dex.moves.get(move).name || this.cleanSetText(move)}`).join('');
+      return `${name}${gender}${item}${abilityText}${shiny}${moves}`;
     }));
     return sets.join('\n\n');
   }
@@ -59,29 +61,4 @@ export class PokepasteService {
     return value?.replace(/[\r\n]/g, ' ').trim() ?? '';
   }
 
-  private toShowdownSpeciesName(name: string): string {
-    const aliases: Record<string, string> = {
-      'maushold-family-of-three': 'Maushold',
-      'maushold-family-of-four': 'Maushold-Four',
-      'raticate-totem-alola': 'Raticate-Alola-Totem',
-      'marowak-totem': 'Marowak-Alola-Totem',
-      'mimikyu-totem-disguised': 'Mimikyu-Totem',
-      'mimikyu-totem-busted': 'Mimikyu-Busted-Totem',
-      'rockruff-own-tempo': 'Rockruff-Dusk',
-      'zygarde-10-power-construct': 'Zygarde-10%',
-      'zygarde-50-power-construct': 'Zygarde',
-      'darmanitan-galar-standard': 'Darmanitan-Galar',
-      'squawkabilly-green-plumage': 'Squawkabilly',
-    };
-    if (aliases[name]) return aliases[name];
-    if (/^minior-(red|orange|yellow|green|blue|indigo|violet)-meteor$/.test(name)) return 'Minior-Meteor';
-    if (/^koraidon-(limited|sprinting|swimming|gliding)-build$/.test(name)) return 'Koraidon';
-    if (/^miraidon-(low-power|drive|aquatic|glide)-mode$/.test(name)) return 'Miraidon';
-    if (/^(frillish|jellicent|pyroar)-(male|female)$/.test(name)) return name.replace(/-(male|female)$/, '');
-    if (/^(meowstic|indeedee|basculegion|oinkologne)-(male|female)(-mega)?$/.test(name)) {
-      // Male is the base form, except Mega Meowstic which uses an explicit M.
-      return name.replace(/-female/, '-f').replace(/-male/, name.endsWith('-mega') ? '-m' : '');
-    }
-    return name.replace(/-breed$/, '').replace(/^(pikachu-.+)-cap$/, '$1').replace(/-plumage$/, '');
-  }
 }

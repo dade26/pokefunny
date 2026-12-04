@@ -42,11 +42,15 @@ export class FestaCard {
   readonly card = input.required<FestaCardModel>();
   readonly compact = input(false);
   readonly confetti = input(true);
+  readonly heading = input<string>();
+  readonly description = input<string>();
   readonly i18n = inject(LanguageService);
   readonly coverPokemon = computed(() => FESTA_CARD_COVERS[this.card().effect]);
   readonly mascotUrl = computed(() => `images/festa/pixel/${this.coverPokemon().id}.png`);
 
   text(field: 'nameKey' | 'descriptionKey'): string {
+    const override = field === 'nameKey' ? this.heading() : this.description();
+    if (override !== undefined) return override;
     return this.i18n.t(this.card()[field] as TranslationKey);
   }
 }

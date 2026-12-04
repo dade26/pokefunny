@@ -11,6 +11,9 @@ export interface RoomPlayer {
 }
 
 export interface GameRoom {
+  game?: 'liars-vault';
+  vaultSetup?: import('../src/app/models/liars-vault.model').VaultSetup;
+  vault?: import('../src/app/models/liars-vault.model').VaultState;
   roomCode: string;
   hostToken: string;
   hostSocketId?: string;

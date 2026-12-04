@@ -6,6 +6,16 @@ import { TenPickHub } from './pages/ten-pick-hub/ten-pick-hub';
 
 export const routes: Routes = [
   {
+    matcher: (segments) => {
+      if (segments[0]?.path !== 'liars-vault') return null;
+      if (segments.length === 1) return { consumed: segments };
+      if (segments.length === 3 && segments[1].path === 'room') return { consumed: segments, posParams: { roomCode: segments[2] } };
+      return null;
+    },
+    loadComponent: () => import('./pages/liars-vault/liars-vault').then((module) => module.LiarsVault),
+    data: { title: 'Liar’s Vault | Pokefunny', description: 'Two truths, one lie: investigate hidden Pokémon and build your team.', canonicalPath: '/liars-vault', robots: 'noindex, follow' },
+  },
+  {
     path: 'info',
     loadComponent: () => import('./pages/info/info').then(module => module.Info),
     data: { title: 'Info | Pokefunny', description: 'About Pokefunny, contact details and project updates.', canonicalPath: '/info' },

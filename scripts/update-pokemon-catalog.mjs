@@ -67,7 +67,7 @@ const entries = pokemon.filter((entry) => entry.id !== '10190' && entry.identifi
   return {
     id: Number(entry.id), speciesId: Number(entry.species_id), name: entry.identifier, generation: Number(original.generation_id),
     family: original.evolution_chain_id ? `chain:${original.evolution_chain_id}` : `species:${original.id}`,
-    types: names, images,
+    types: names, images, height: Number(entry.height) / 10,
   };
 });
 await mkdir(new URL('../public/data/', import.meta.url), { recursive: true });

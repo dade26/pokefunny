@@ -1,0 +1,190 @@
+<main class="vault">
+  <div class="vault-topline">
+    <a routerLink="/">← {{ t('back') }}</a>
+    @if (game() || vault.room()) { <button type="button" class="quiet" (click)="leave()">{{ t('leave') }}</button> }
+  </div>
+  <header class="vault-heading">
+    <div><span class="eyebrow">ZORUA × YUNGOOS · 1 VS 1</span><h1>Liar’s Vault</h1><p>{{ t('tagline') }}</p></div>
+    <div class="mascots" aria-hidden="true"><img src="images/pokemon/v1/570.webp" alt="" /><img src="images/pokemon/v1/734.webp" alt="" /></div>
+  </header>
+
+  @if (vault.error()) { <p class="error" role="alert">{{ t(vault.error()) }}</p> }
+  @if (vault.deleted()) { <p class="notice" role="status">{{ t('deleted') }}</p> }
+  @if (loading()) { <p class="loading" role="status">{{ t('loading') }}</p> }
+
+  @if (!game() && !vault.room()) {
+    <p class="intro">{{ t('intro') }}</p>
+    <div class="setup-columns">
+      @if (!requestedRoom()) {
+      <form class="case-panel" (ngSubmit)="create()">
+        <h2>{{ t('setup') }}</h2>
+        <label>{{ t('mode') }}<select name="mode" [(ngModel)]="modality"><option value="local">{{ t('local') }}</option><option value="nearby">{{ t('nearby') }}</option><option value="online">{{ t('online') }}</option></select></label>
+        <p class="hint">{{ t(modality === 'local' ? 'localHint' : 'roomHint') }}</p>
+        <div class="form-row">
+          <label>{{ t('firstPlayer') }}<input name="firstName" maxlength="24" autocomplete="nickname" required [(ngModel)]="firstName" /></label>
+          @if (modality === 'local') { <label>{{ t('secondPlayer') }}<input name="secondName" maxlength="24" required [(ngModel)]="secondName" /></label> }
+        </div>
+        <label>{{ t('teamSize') }}<input class="team-size" type="number" name="teamSize" min="1" max="30" step="1" required [(ngModel)]="teamSize" /></label>
+        <fieldset class="deck"><legend>{{ t('deck') }}</legend><p class="hint">{{ t('deckHint') }}</p>
+          @for (id of cards; track id) { <label class="check"><input type="checkbox" [name]="'card-' + id" [checked]="enabledCards.includes(id)" (change)="toggleCard(id)" />{{ cardName(id) }}</label> }
+        </fieldset>
+        <button class="primary" type="submit" [disabled]="loading() || vault.busy()">{{ t('create') }}</button>
+        @if (vault.hasLocalSave()) { <button type="button" (click)="resume()" [disabled]="loading() || vault.busy()">{{ t('resume') }}</button> }
+      </form>
+      }
+      <form class="case-panel join-panel" (ngSubmit)="join()">
+        <span class="eyebrow">02 / 02</span><h2>{{ t('join') }}</h2>
+        <label>{{ t('roomCode') }}<input class="room-code" name="joinCode" maxlength="6" minlength="6" required autocapitalize="characters" autocomplete="off" [readOnly]="!!requestedRoom()" [ngModel]="requestedRoom() || joinCode" (ngModelChange)="joinCode = $event" /></label>
+        <label>{{ t('firstPlayer') }}<input name="joinName" maxlength="24" required autocomplete="nickname" [(ngModel)]="firstName" /></label>
+        <button class="primary" type="submit" [disabled]="vault.busy() || loading()">{{ t('joinAction') }}</button>
+      </form>
+    </div>
+  }
+
+  @if (vault.room(); as room) {
+    @if (!vault.connected()) { <p class="notice" role="status">{{ t('reconnecting') }}</p> }
+    @if (!room.game) {
+      <section class="case-panel lobby"><span class="eyebrow">{{ t('roomCode') }} · {{ room.roomCode }}</span><h2>{{ t('lobby') }}</h2>
+        <p>{{ t('roomHint') }}</p>
+        <ol>@for (player of room.players; track player.id) { <li>{{ player.name }} {{ player.id === room.youId ? '(' + t('you') + ')' : '' }} <span>{{ t(player.connected ? 'connected' : 'disconnected') }}</span></li> }</ol>
+        <label>{{ t('share') }}<input readonly [value]="inviteLink()" (focus)="$any($event.target).select()" /></label>
+        <button type="button" (click)="copyInvite()">{{ t(copied() ? 'copied' : 'copy') }}</button>
+        @if (room.ownerId === room.youId) { <button type="button" class="primary" (click)="start()" [disabled]="room.players.length !== 2 || !room.players[1].connected || vault.busy() || !vault.connected()">{{ t('start') }}</button> }
+      </section>
+    }
+    @if (room.ownerId === room.youId) {
+      <details class="room-management"><summary>{{ t('delete') }}</summary>
+        @if (!deleteConfirm()) { <button type="button" class="danger" (click)="deleteConfirm.set(true)">{{ t('delete') }}</button> }
+        @else { <p>{{ t('confirmDelete') }}</p><button class="danger" type="button" [disabled]="vault.busy()" (click)="deleteRoom()">{{ t('yesDelete') }}</button><button type="button" (click)="deleteConfirm.set(false)">{{ t('cancel') }}</button> }
+      </details>
+    }
+  }
+
+  @if (game(); as game) {
+    <section class="scoreboard" [attr.aria-label]="t('round') + ' ' + game.round.number">
+      @for (player of game.players; track player.id) {
+        <article class="score" [class.active]="player.id === (['category','prepare','interrogation','reveal'].includes(game.phase) ? game.round.liarId : game.round.detectiveId)">
+          <img [src]="'images/pokemon/v1/' + (player.id === game.round.liarId ? 570 : 734) + '.webp'" alt="" />
+          <div><h2>{{ player.name }}</h2><span class="role">{{ t(player.id === game.round.liarId ? 'liar' : 'detective') }}</span>
+            @if (vault.room(); as room) { <span class="connection"> · {{ t(room.players[$index].connected ? 'connected' : 'disconnected') }}</span> }
+          </div>
+          <dl><div><dt>{{ t('lies') }}</dt><dd>{{ player.liesFound }}</dd></div><div><dt>{{ t('collected') }}</dt><dd>{{ player.team.length }} / {{ game.setup.teamSize }}</dd></div></dl>
+        </article>
+      }
+    </section>
+
+    @if (vault.handoff(); as player) {
+      <section class="case-panel handoff" aria-live="polite"><span class="lock" aria-hidden="true">◆</span><h2>{{ t('handoff') }} {{ player.name }}</h2><p>{{ t('privateHint') }}</p><button type="button" class="primary" (click)="vault.unlockLocal()">{{ t('ready') }}</button></section>
+    } @else if (game.phase === 'finished') {
+      <section class="case-panel results"><span class="eyebrow">{{ t('summary') }}</span><h2>{{ t('finished') }}</h2><p>{{ t('resultHint') }}</p>
+        <div class="result-stats">@for (player of game.players; track player.id) { <article><h3>{{ player.name }}</h3><dl><div><dt>{{ t('lies') }}</dt><dd>{{ player.liesFound }}</dd></div><div><dt>{{ t('interrogations') }}</dt><dd>{{ player.interrogations }}</dd></div><div><dt>{{ t('accuracy') }}</dt><dd>{{ player.interrogations ? (100 * player.liesFound / player.interrogations).toFixed(0) : 0 }}%</dd></div><div><dt>{{ t('cardsUsed') }}</dt><dd>{{ player.cardsUsed }}</dd></div></dl></article> }</div>
+        <button type="button" class="primary" (click)="leave()">{{ t('newGame') }}</button>
+      </section>
+    } @else {
+      <section class="investigation" [attr.data-phase]="game.phase">
+        <div class="phase-heading"><div><span class="eyebrow">{{ t('round') }} {{ game.round.number }} / {{ game.setup.teamSize * 2 }}</span><h2>{{ t(game.phase) }}</h2></div>
+          @if (game.round.category) { <span class="category-tag">{{ t(game.round.category) }}</span> }
+        </div>
+        @if (game.phase === 'category') { <p>{{ t('categoryHint') }}</p> }
+        @if (game.phase === 'prepare') { <p>{{ t('prepareHint') }}</p> }
+        @if (game.phase === 'interrogation') { <p>{{ t('interrogationHint') }}</p> }
+        @if (game.phase === 'decisions') { <p>{{ t('decisionsHint') }}</p> }
+        @if (game.phase === 'reveal') { <p>{{ t('revealHint') }}</p> }
+        @if (!canAct() && !vault.busy()) { <p class="waiting" role="status">{{ t('waiting') }} {{ name(['category','prepare','interrogation','reveal'].includes(game.phase) ? game.round.liarId : game.round.detectiveId) }}</p> }
+
+        @if (game.phase === 'category' && canAct()) {
+          <div class="category-choices">@for (category of game.round.categories; track category) { <button type="button" class="primary" (click)="action({type: 'category', category})">{{ t(category) }}</button> }</div>
+        }
+
+        @if (game.phase !== 'summary' && game.phase !== 'reward') {
+        <div class="evidence-grid">
+          @for (slot of game.round.slots; track $index; let i = $index) {
+            <article class="evidence" [class.identity-revealed]="slot.revealed" [class.suspected]="suspectChoice() === i || game.round.suspectIndex === i" [class.recruited]="pickChoice() === i || game.round.pickIndex === i">
+              <span class="file-number">{{ t('suspect') }} 0{{ i + 1 }}</span>
+              <div class="evidence-image">
+                @if (slot.pokemon; as pokemon) { <img class="pokemon" [src]="pokemon.artwork || pokemon.sprite" [alt]="pokemon.name" /> }
+                @else { <img class="closed-ball" src="images/gacha/pokeball.png" alt="" /> }
+              </div>
+              <h3>{{ slot.pokemon?.name ?? '???' }}</h3>
+              <div class="statement">
+                @if (slot.claim !== undefined) {
+                  @if (game.round.category === 'type') { <img class="type-icon" [src]="typeIcon(typeForIcon(slot.claim))" alt="" /> }
+                  <strong>{{ claimText(game.round.category, slot.claim) }}</strong>
+                } @else { <span>— — —</span> }
+              </div>
+              @if (slot.revealed && slot.facts) { <p class="actual">{{ t('originalFacts') }}: {{ factsText(slot.facts, game.round.category) }}</p><span class="stamp" [class.false]="!slot.trueClaim">{{ t(slot.trueClaim ? 'truth' : 'lie') }}</span> }
+              <div class="selection-badges">
+                @if (suspectChoice() === i || game.round.suspectIndex === i) { <span class="suspect-badge">◎ {{ t('suspect') }}</span> }
+                @if (pickChoice() === i || game.round.pickIndex === i) { <span class="recruit-badge">+ {{ t('recruit') }}</span> }
+              </div>
+              @if (canAct()) {
+                @if (game.phase === 'interrogation') { <button type="button" [disabled]="game.round.shownClaims[i]" (click)="action({type: 'describe', index: i})">{{ t('showClaim') }}</button> }
+                @if (game.phase === 'reveal') { <button type="button" [disabled]="slot.revealed" (click)="action({type: 'reveal', index: i})">{{ t('openBall') }}</button> }
+                @if (game.phase === 'decisions') { <div class="decision-actions"><button type="button" [attr.aria-pressed]="suspectChoice() === i" (click)="suspectChoice.set(i)">◎ {{ t('suspect') }}</button><button type="button" [attr.aria-pressed]="pickChoice() === i" (click)="pickChoice.set(i)">+ {{ t('recruit') }}</button></div> }
+              }
+            </article>
+          }
+        </div>
+        }
+
+        @if (game.phase === 'prepare' && canAct()) {
+          <form class="prepare-form" (ngSubmit)="action({type: 'prepare', claims: draftClaims(), lieIndex: lieChoice()})">
+            @for (slot of game.round.slots; track $index; let i = $index) {
+              <div class="prepare-row">
+                <strong>0{{ i + 1 }} · {{ slot.pokemon?.name }}</strong>
+                <label class="check"><input type="radio" name="liar" [value]="i" [ngModel]="lieChoice()" (ngModelChange)="lieChoice.set($event)" />{{ t('markLie') }}</label>
+                @if (slot.facts) { <small>{{ t('originalFacts') }}: {{ factsText(slot.facts, game.round.category) }}</small> }
+                <label>{{ t('claim') }}
+                  @switch (game.round.category) {
+                    @case ('type') { <select [id]="'vault-claim-' + i" [name]="'claim-' + i" [ngModel]="draftClaims()[i]" (ngModelChange)="setClaim(i, $event)">@for (type of types; track type) { <option [value]="type">{{ i18n.typeName(type) }}</option> }</select> }
+                    @case ('generation') { <select [id]="'vault-claim-' + i" [name]="'claim-' + i" [ngModel]="draftClaims()[i]" (ngModelChange)="setClaim(i, $event)">@for (generation of generations; track generation) { <option [value]="'' + generation">{{ generation }}</option> }</select> }
+                    @case ('stage') { <select [id]="'vault-claim-' + i" [name]="'claim-' + i" [ngModel]="draftClaims()[i]" (ngModelChange)="setClaim(i, $event)">@for (stage of stages; track stage) { <option [value]="stage">{{ t(stage) }}</option> }</select> }
+                    @case ('ability') { <input type="search" [id]="'vault-claim-' + i" [name]="'claim-' + i" list="vault-abilities" [ngModel]="draftClaims()[i]" (ngModelChange)="setClaim(i, $event)" required autocomplete="off" /> }
+                    @default { <input type="number" [id]="'vault-claim-' + i" [name]="'claim-' + i" [step]="game.round.category === 'height' ? '0.001' : '1'" min="0.001" [ngModel]="draftClaims()[i]" (ngModelChange)="setClaim(i, '' + $event)" required /> }
+                  }
+                </label>
+              </div>
+            }
+            <datalist id="vault-abilities">@for (ability of vault.abilities(); track ability.id) { <option [value]="ability.name">{{ i18n.language() === 'es' ? ability.es : ability.name }}</option> }</datalist>
+            <p class="hint">{{ t('oneLie') }}</p><button class="primary" type="submit" [disabled]="!validPreparation()">{{ t('confirmStatements') }}</button>
+          </form>
+        }
+        @if (game.phase === 'decisions' && canAct()) { <button type="button" class="primary confirm-decisions" [disabled]="suspectChoice() < 0 || pickChoice() < 0" (click)="action({type: 'decide', suspectIndex: suspectChoice(), pickIndex: pickChoice()})">{{ t('confirmDecisions') }}</button> }
+
+        @if (game.round.correct !== undefined) { <p class="verdict" [class.missed]="!game.round.correct" role="status">{{ t(game.round.correct ? 'correct' : 'incorrect') }}</p> }
+
+        @if (game.phase === 'reward' && game.round.reward; as reward) {
+          @if (game.round.result; as pokemon) { <div class="round-result"><img [src]="pokemon.artwork" [alt]="pokemon.name" /><div><span class="eyebrow">{{ t('roundPokemon') }} · {{ name(game.round.detectiveId) }}</span><h3>{{ pokemon.name }}</h3></div></div> }
+          @if (!reward.selected) {
+            <p>{{ t('rewardHint') }}</p><div class="reward-cards">
+              @for (id of reward.offered; track id) { <button type="button" class="reward-card" [disabled]="!canAct()" (click)="action({type: 'card', cardId: id})"><app-festa-card [card]="card(id)" [compact]="true" [confetti]="false" [heading]="cardName(id)" [description]="cardDescription(id)" /></button> }
+            </div>
+            @if (canAct()) { <button type="button" (click)="action({type: 'reject'})">{{ t('reject') }}</button> }
+          } @else {
+            <h3>{{ cardName(reward.selected) }}</h3><p class="notice">{{ t(reward.selected === 'move-random' ? 'mandatoryHint' : 'chooseOption') }}</p>
+            <div class="reward-options">@for (option of reward.options; track option.id) { <button type="button" [disabled]="!canAct()" (click)="action({type: 'option', optionId: option.id})">@if (option.pokemon) { <img [src]="option.pokemon.artwork" alt="" /> }{{ optionName(option.id, option.name, reward.selected) }}</button> }</div>
+          }
+        }
+
+        @if (game.phase === 'summary') {
+          @if (game.round.result; as pokemon) { <div class="round-result"><img [src]="pokemon.artwork" [alt]="pokemon.name" /><div><span class="eyebrow">{{ t('received') }} · {{ name(game.round.detectiveId) }}</span><h3>{{ pokemon.name }}</h3>@if (pokemon.abilityOverride) { <p>{{ t('ability') }}: {{ translatedAbility(pokemon.abilityOverride) }}</p> }@for (move of pokemon.moveStickers ?? []; track $index) { <p>{{ move }}</p> }</div></div> }
+          @if (game.round.correct && !game.round.reward?.offered?.length) { <p>{{ t('noCompatible') }}</p> }
+          @if (canAct()) { <button type="button" class="primary" (click)="action({type: 'next'})">{{ t(game.players[0].team.length === game.setup.teamSize && game.players[1].team.length === game.setup.teamSize ? 'finish' : 'next') }}</button> }
+        }
+      </section>
+    }
+
+    @if (teamState(); as teams) { <section class="public-teams"><app-team-list [state]="teams" [allowExport]="game.phase === 'finished'" /></section> }
+    <section class="case-history"><h2>{{ t('history') }}</h2>
+      @for (file of game.history; track file.number) {
+        <details class="case-file"><summary><span>{{ t('round') }} {{ file.number }} · {{ name(file.detectiveId) }}</span><span>{{ t(file.correct ? 'correct' : 'incorrect') }}</span></summary>
+          <p>{{ t('liar') }}: {{ name(file.liarId) }} · {{ t('detective') }}: {{ name(file.detectiveId) }} · {{ t(file.category!) }}</p>
+          <div class="history-grid">@for (candidate of file.candidates; track $index; let i = $index) { <article><img [src]="candidate.pokemon.artwork" [alt]="candidate.pokemon.name" loading="lazy" /><h3>{{ candidate.pokemon.name }}</h3><p>{{ claimText(file.category, file.claims![i]) }}</p><p>{{ t('originalFacts') }}: {{ factsText(candidate.facts, file.category) }}</p><strong>{{ t(file.lieIndex === i ? 'lie' : 'truth') }}</strong>@if (file.suspectIndex === i) { <p>◎ {{ t('suspect') }}</p> }@if (file.pickIndex === i) { <p>+ {{ t('recruit') }}</p> }</article> }</div>
+          <p>{{ t('offered') }}: @for (id of file.reward?.offered ?? []; track id) { <span>{{ cardName(id) }} · </span> }</p>
+          <p>{{ file.reward?.selected ? t('used') + ': ' + cardName(file.reward!.selected!) : t(file.reward?.rejected ? 'rejected' : 'noReward') }}</p>
+          <p>{{ t('received') }}: {{ file.result?.name }} @if (file.result?.abilityOverride) { · {{ translatedAbility(file.result!.abilityOverride!) }} }@for (move of file.result?.moveStickers ?? []; track $index) { · {{ move }} }</p>
+        </details>
+      } @empty { <p class="hint">{{ t('noHistory') }}</p> }
+    </section>
+  }
+</main>

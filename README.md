@@ -4,6 +4,14 @@ This project was generated using [Angular CLI](https://github.com/angular/angula
 
 For online rooms, local network play and public deployment, see [Modo online](server/ONLINE.md).
 
+## Liar’s Vault
+
+Available at `/liars-vault` and on the home screen between Ten Pick and PokeGacha. Two players alternate between liar and interrogator to build teams of 1–30 Pokémon. Local shared-device play saves automatically and hides private information behind a handoff screen. Computer + phone and online play use the existing multiplayer server; the creator is also a player.
+
+The shared rules live in `src/app/models/liars-vault.engine.ts`. Online clients receive role-specific projections through the `/vault` Socket.IO namespace. Only completed rounds enter the public history. Accepted Surprise Training rewards keep three distinct regular move options across reloads and reconnects, and require one choice; the original FESTA card is unchanged. Training follows FESTA’s extra-move rules, so it can grant moves outside the natural learnset; Z/Max moves, Struggle and duplicate stickers are excluded, and species/type-specific requirements are checked.
+
+Run `npm run test:server` and `npm test -- --watch=false`. With the frontend and backend running, use `node --import tsx scripts/check-liars-vault.mjs http://localhost:4200 http://localhost:3000` for complete browser games, privacy handoffs, reconnects and PokéPaste export. Screenshots are saved in `tmp/liars-vault`.
+
 ## Development server
 
 To start a local development server, run:

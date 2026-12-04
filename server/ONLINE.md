@@ -1,5 +1,13 @@
 # Modo online
 
+## Liar’s Vault
+
+Liar’s Vault usa el mismo servidor y repositorio de salas, con eventos propios en el namespace `/vault`. La persona que crea la sala es uno de los dos jugadores. «Local · ordenador + móvil» y «Online» comparten el transporte; «Local · un dispositivo» funciona en el navegador y se guarda automáticamente.
+
+Tras publicar este cambio, actualiza también el backend. `/health` debe incluir `liarsVaultVersion: 1`. Una versión anterior del servidor no atiende las nuevas salas. Los tokens de reconexión se guardan por sala; el servidor conserva las opciones de recompensa y valida rol, fase y versión en cada acción. Las salas desconectadas caducan tras los mismos 30 minutos que las de Ten Pick.
+
+El modo aparece públicamente en el inicio entre Ten Pick y PokeGacha; la condición de desarrollo con Sunkern se ha descartado al solicitar su incorporación como modo principal.
+
 ## Probabilidad de cartas FESTA
 
 La probabilidad configurada se sortea al empezar el turno y tras cada skip, al mostrar el siguiente encuentro. Por ejemplo, 40% significa una tirada independiente del 40% por encuentro; no garantiza una carta en cada turno. Pueden salir varias cartas en el mismo turno si las anteriores no consumen el pick. Resolver una carta devuelve al encuentro actual sin hacer otra tirada; el siguiente skip vuelve a sortear. Las cartas empiezan a salir cuando todos los jugadores tienen al menos un Pokémon.

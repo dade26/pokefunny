@@ -2,6 +2,8 @@ import { DOCUMENT } from '@angular/common';
 import { Injectable, inject, signal } from '@angular/core';
 
 const en = {
+  vaultTagline: 'Two truths. One lie. Your next Pokémon.',
+  playVault: 'Play Liar’s Vault',
   festaEvolveName: 'Upgrade!',
   festaEvolveDescription: 'Choose one of your Pokémon to evolve one stage, including Mega Evolution. You choose the evolution too.',
   festaDevolveName: 'So nostalgic!',
@@ -376,6 +378,8 @@ export type TranslationKey = keyof typeof en;
 export type Language = 'en' | 'es';
 
 const es: Record<TranslationKey, string> = {
+  vaultTagline: 'Dos verdades. Una mentira. Tu próximo Pokémon.',
+  playVault: 'Jugar Liar’s Vault',
   festaEvolveName: '¡Mejora!',
   festaEvolveDescription: 'Elige uno de tus Pokémon y evoluciónalo un paso, incluida la megaevolución. También eliges la evolución.',
   festaDevolveName: '¡Qué nostalgia!',
