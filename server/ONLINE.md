@@ -2,7 +2,7 @@
 
 ## Liar’s Vault
 
-Liar’s Vault usa el mismo servidor y repositorio de salas, con eventos propios en el namespace `/vault`. La persona que crea la sala es uno de los dos jugadores. «Local · ordenador + móvil» y «Online» comparten el transporte; «Local · un dispositivo» funciona en el navegador y se guarda automáticamente.
+Liar’s Vault usa el mismo servidor y repositorio de salas, con eventos propios en el namespace `/vault`. La persona que crea la sala es uno de los dos jugadores. La entrada `/liars-vault` ofrece Liar’s Vault y, debajo, Liar’s Vault Online. El primero funciona en el navegador y se guarda automáticamente; Online permite crear una sala o entrar en otra. Ambos disponen de un selector visual de cartas FESTA.
 
 Tras publicar este cambio, actualiza también el backend. `/health` debe incluir `liarsVaultVersion: 1`. Una versión anterior del servidor no atiende las nuevas salas. Los tokens de reconexión se guardan por sala; el servidor conserva las opciones de recompensa y valida rol, fase y versión en cada acción. Las salas desconectadas caducan tras los mismos 30 minutos que las de Ten Pick.
 

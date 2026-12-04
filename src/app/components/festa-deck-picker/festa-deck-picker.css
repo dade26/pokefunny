@@ -1,0 +1,14 @@
+:host { display: block; min-width: 0; margin: 24px 0; }
+fieldset { min-width: 0; padding: 16px; border: 1px dashed var(--border-strong, #788d80); border-radius: 4px; }
+legend { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; max-width: 100%; padding: 0 8px; font-size: 16px; font-weight: 800; }
+legend img { width: 40px; height: 50px; object-fit: contain; }
+legend strong { white-space: nowrap; }
+p { margin: 0 0 18px; color: var(--muted, #52665a); font-size: 13px; line-height: 1.6; }
+.deck-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 16px; }
+.deck-card { display: flex; justify-content: center; align-items: stretch; width: 100%; min-width: 0; padding: 0; border: 0; border-radius: 8px; background: transparent; cursor: pointer; font-family: inherit; transition: transform 160ms ease, filter 160ms ease; }
+.deck-card app-festa-card { width: 100%; height: 100%; }
+.deck-card.disabled { filter: grayscale(1); }
+.deck-card:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
+@media (hover: hover) and (pointer: fine) { .deck-card:hover { transform: translateY(-2px); filter: brightness(1.04); } .deck-card.disabled:hover { filter: grayscale(1) brightness(1.04); } }
+@media (prefers-reduced-motion: reduce) { .deck-card:hover { transform: none; } }
+@media (max-width: 420px) { fieldset { padding: 12px; } legend { gap: 8px; } .deck-grid { grid-template-columns: minmax(0, 1fr); } }

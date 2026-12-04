@@ -1,4 +1,4 @@
-import { Routes } from '@angular/router';
+import { Routes, UrlMatchResult } from '@angular/router';
 import { Home } from './pages/home/home';
 import { TenPick } from './pages/ten-pick/ten-pick';
 import { DraftHistory } from './pages/draft-history/draft-history';
@@ -6,9 +6,14 @@ import { TenPickHub } from './pages/ten-pick-hub/ten-pick-hub';
 
 export const routes: Routes = [
   {
-    matcher: (segments) => {
+    path: 'liars-vault', pathMatch: 'full',
+    loadComponent: () => import('./pages/liars-vault/liars-vault-hub').then((module) => module.LiarsVaultHub),
+    data: { title: 'Liar’s Vault | Pokefunny', description: 'Choose local or online Liar’s Vault and build your Pokémon team.', canonicalPath: '/liars-vault' },
+  },
+  {
+    matcher: (segments): UrlMatchResult | null => {
       if (segments[0]?.path !== 'liars-vault') return null;
-      if (segments.length === 1) return { consumed: segments };
+      if (segments.length === 2 && ['local', 'online'].includes(segments[1].path)) return { consumed: segments, posParams: { modality: segments[1] } };
       if (segments.length === 3 && segments[1].path === 'room') return { consumed: segments, posParams: { roomCode: segments[2] } };
       return null;
     },

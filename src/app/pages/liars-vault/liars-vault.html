@@ -1,10 +1,10 @@
 <main class="vault">
   <div class="vault-topline">
-    <a routerLink="/">← {{ t('back') }}</a>
+    <a routerLink="/liars-vault">← {{ t('backToModes') }}</a>
     @if (game() || vault.room()) { <button type="button" class="quiet" (click)="leave()">{{ t('leave') }}</button> }
   </div>
   <header class="vault-heading">
-    <div><span class="eyebrow">ZORUA × YUNGOOS · 1 VS 1</span><h1>Liar’s Vault</h1><p>{{ t('tagline') }}</p></div>
+    <div><h1>{{ t(online() ? 'onlineMode' : 'normalMode') }}</h1><p>{{ t('tagline') }}</p></div>
     <div class="mascots" aria-hidden="true"><img src="images/pokemon/v1/570.webp" alt="" /><img src="images/pokemon/v1/734.webp" alt="" /></div>
   </header>
 
@@ -14,30 +14,29 @@
 
   @if (!game() && !vault.room()) {
     <p class="intro">{{ t('intro') }}</p>
-    <div class="setup-columns">
+    <div class="setup-columns" [class.online-setup]="online() && !requestedRoom()">
       @if (!requestedRoom()) {
       <form class="case-panel" (ngSubmit)="create()">
         <h2>{{ t('setup') }}</h2>
-        <label>{{ t('mode') }}<select name="mode" [(ngModel)]="modality"><option value="local">{{ t('local') }}</option><option value="nearby">{{ t('nearby') }}</option><option value="online">{{ t('online') }}</option></select></label>
-        <p class="hint">{{ t(modality === 'local' ? 'localHint' : 'roomHint') }}</p>
+        <p class="hint">{{ t(online() ? 'roomHint' : 'localHint') }}</p>
         <div class="form-row">
           <label>{{ t('firstPlayer') }}<input name="firstName" maxlength="24" autocomplete="nickname" required [(ngModel)]="firstName" /></label>
-          @if (modality === 'local') { <label>{{ t('secondPlayer') }}<input name="secondName" maxlength="24" required [(ngModel)]="secondName" /></label> }
+          @if (!online()) { <label>{{ t('secondPlayer') }}<input name="secondName" maxlength="24" required [(ngModel)]="secondName" /></label> }
         </div>
         <label>{{ t('teamSize') }}<input class="team-size" type="number" name="teamSize" min="1" max="30" step="1" required [(ngModel)]="teamSize" /></label>
-        <fieldset class="deck"><legend>{{ t('deck') }}</legend><p class="hint">{{ t('deckHint') }}</p>
-          @for (id of cards; track id) { <label class="check"><input type="checkbox" [name]="'card-' + id" [checked]="enabledCards.includes(id)" (change)="toggleCard(id)" />{{ cardName(id) }}</label> }
-        </fieldset>
+        <app-festa-deck-picker [options]="deckOptions()" [enabledIds]="enabledCards" [label]="t('deck')" [hint]="t('deckHint')" (toggled)="toggleCard($event)" />
         <button class="primary" type="submit" [disabled]="loading() || vault.busy()">{{ t('create') }}</button>
-        @if (vault.hasLocalSave()) { <button type="button" (click)="resume()" [disabled]="loading() || vault.busy()">{{ t('resume') }}</button> }
+        @if (!online() && vault.hasLocalSave()) { <button type="button" (click)="resume()" [disabled]="loading() || vault.busy()">{{ t('resume') }}</button> }
       </form>
       }
+      @if (online()) {
       <form class="case-panel join-panel" (ngSubmit)="join()">
         <span class="eyebrow">02 / 02</span><h2>{{ t('join') }}</h2>
         <label>{{ t('roomCode') }}<input class="room-code" name="joinCode" maxlength="6" minlength="6" required autocapitalize="characters" autocomplete="off" [readOnly]="!!requestedRoom()" [ngModel]="requestedRoom() || joinCode" (ngModelChange)="joinCode = $event" /></label>
         <label>{{ t('firstPlayer') }}<input name="joinName" maxlength="24" required autocomplete="nickname" [(ngModel)]="firstName" /></label>
         <button class="primary" type="submit" [disabled]="vault.busy() || loading()">{{ t('joinAction') }}</button>
       </form>
+      }
     </div>
   }
 

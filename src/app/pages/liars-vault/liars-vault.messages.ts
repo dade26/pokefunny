@@ -1,7 +1,9 @@
 export const vaultEn = {
   tagline: 'Two truths. One lie. Your next Pokémon.', play: 'Play Liar’s Vault',
   intro: 'A duel of hidden identities. Zorua hides one lie; Yungoos investigates. Uncover the lie, choose a Pokémon and build your team.',
-  setup: 'Open a new case', mode: 'How to play', local: 'Local · shared device', nearby: 'Local · computer + phone', online: 'Online · two players',
+  setup: 'Open a new case', normalMode: 'Liar’s Vault', onlineMode: 'Liar’s Vault Online', playOnline: 'Play Online', backToModes: 'Back to Liar’s Vault',
+  normalHint: 'Play together on one device, passing it between the liar and the interrogator.',
+  onlineHint: 'Create a room or join a friend. Each player sees their private information on their own device.',
   localHint: 'Pass the device when prompted. The next player must confirm before private information appears.',
   roomHint: 'The room creator also plays. Share the link with one other player; each device receives only its own information.',
   teamSize: 'Pokémon per team', firstPlayer: 'Your name', secondPlayer: 'Second player', create: 'Create game', resume: 'Continue local game',
@@ -53,7 +55,9 @@ export type VaultMessageKey = keyof typeof vaultEn;
 export const vaultEs: Record<VaultMessageKey, string> = {
   tagline: 'Dos verdades. Una mentira. Tu próximo Pokémon.', play: 'Jugar Liar’s Vault',
   intro: 'Un duelo de identidades ocultas. Zorua esconde una mentira; Yungoos investiga. Descubre la mentira, elige un Pokémon y construye tu equipo.',
-  setup: 'Abrir un nuevo caso', mode: 'Modalidad', local: 'Local · un dispositivo', nearby: 'Local · ordenador + móvil', online: 'Online · dos jugadores',
+  setup: 'Abrir un nuevo caso', normalMode: 'Liar’s Vault', onlineMode: 'Liar’s Vault Online', playOnline: 'Jugar Online', backToModes: 'Volver a Liar’s Vault',
+  normalHint: 'Jugad juntos en un dispositivo, pasándolo entre el mentiroso y el interrogador.',
+  onlineHint: 'Crea una sala o entra en la de un amigo. Cada jugador ve su información privada en su dispositivo.',
   localHint: 'Pasa el dispositivo cuando se indique. El siguiente jugador debe confirmar antes de ver la información privada.',
   roomHint: 'Quien crea la sala también juega. Comparte el enlace con otra persona; cada dispositivo recibe solo su información.',
   teamSize: 'Pokémon por equipo', firstPlayer: 'Tu nombre', secondPlayer: 'Segundo jugador', create: 'Crear partida', resume: 'Continuar partida local',

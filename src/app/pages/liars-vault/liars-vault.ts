@@ -5,6 +5,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { LanguageService } from '../../services/language.service';
 import { LiarsVaultService } from '../../services/liars-vault.service';
 import { FestaCard } from '../../components/festa-card/festa-card';
+import { FestaDeckOption, FestaDeckPicker } from '../../components/festa-deck-picker/festa-deck-picker';
 import { TeamList } from '../../components/team-list/team-list';
 import { getFestaCard } from '../../models/festa-cards';
 import { DraftState, FestaCard as CardModel, POKEMON_TYPES, typeIcon, PokemonType } from '../../models/pokemon.model';
@@ -12,7 +13,7 @@ import { VAULT_CARDS, VaultAction, VaultCardId, VaultCategory, VaultFacts, Vault
 import { vaultCardText, vaultEn, vaultEs, VaultMessageKey } from './liars-vault.messages';
 
 @Component({
-  selector: 'app-liars-vault', imports: [FormsModule, RouterLink, FestaCard, TeamList],
+  selector: 'app-liars-vault', imports: [FormsModule, RouterLink, FestaCard, FestaDeckPicker, TeamList],
   templateUrl: './liars-vault.html', styleUrl: './liars-vault.css',
 })
 export class LiarsVault {
@@ -35,12 +36,15 @@ export class LiarsVault {
   readonly deleteConfirm = signal(false);
   readonly requestedRoom = signal('');
   readonly loading = signal(true);
-  modality = 'local';
+  readonly online = signal(false);
   teamSize = 6;
   firstName = '';
   secondName = '';
   joinCode = '';
   enabledCards: VaultCardId[] = [...VAULT_CARDS];
+  readonly deckOptions = computed<FestaDeckOption[]>(() => this.cards.map((id) => ({
+    card: this.card(id), heading: this.cardName(id), description: this.cardDescription(id),
+  })));
   readonly canAct = computed(() => {
     const game = this.game();
     return !!game && game.viewerId === vaultActor(game) && !this.vault.busy()
@@ -70,6 +74,7 @@ export class LiarsVault {
     this.route.paramMap.pipe(takeUntilDestroyed()).subscribe((params) => {
       const code = (params.get('roomCode') ?? '').toUpperCase();
       this.requestedRoom.set(code);
+      this.online.set(params.get('modality') === 'online' || !!code);
       if (code && this.vault.room()?.roomCode !== code && this.vault.hasSession(code)) {
         void this.run(() => this.vault.joinRoom(code));
       }
@@ -88,8 +93,10 @@ export class LiarsVault {
   card(id: VaultCardId): CardModel {
     return id === 'ability-unlimited' ? { ...getFestaCard('ability-random')!, id } : getFestaCard(id)!;
   }
-  toggleCard(id: VaultCardId): void {
-    this.enabledCards = this.enabledCards.includes(id) ? this.enabledCards.filter((card) => card !== id) : [...this.enabledCards, id];
+  toggleCard(id: string): void {
+    const cardId = this.cards.find((card) => card === id);
+    if (!cardId) return;
+    this.enabledCards = this.enabledCards.includes(cardId) ? this.enabledCards.filter((card) => card !== cardId) : [...this.enabledCards, cardId];
   }
   setClaim(index: number, value: string): void {
     this.draftClaims.update((claims) => claims.map((claim, i) => i === index ? value : claim));
@@ -123,7 +130,7 @@ export class LiarsVault {
   async create(): Promise<void> {
     await this.run(async () => {
       const setup: VaultSetup = { teamSize: Number(this.teamSize), enabledCards: this.enabledCards };
-      if (this.modality === 'local') await this.vault.startLocal(setup, [this.firstName, this.secondName]);
+      if (!this.online()) await this.vault.startLocal(setup, [this.firstName, this.secondName]);
       else {
         const code = await this.vault.createRoom(setup, this.firstName);
         await this.router.navigateByUrl(`/liars-vault/room/${code}`);

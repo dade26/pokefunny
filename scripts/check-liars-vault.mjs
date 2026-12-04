@@ -67,11 +67,13 @@ async function decisions(page) {
 }
 async function setup(page, online = false) {
   await page.locator('[name=firstName]').fill('Ana');
-  if (online) await page.locator('[name=mode]').selectOption('online');
-  else await page.locator('[name=secondName]').fill('Bruno');
+  if (!online) await page.locator('[name=secondName]').fill('Bruno');
   await page.locator('[name=teamSize]').fill('1');
   for (const card of ['reveal-zoroark', 'reveal-ditto', 'change-form', 'evolve', 'ability-unlimited']) {
-    await page.locator(`[name="card-${card}"]`).uncheck();
+    const button = page.locator(`.deck-card[data-card-id="${card}"]`);
+    await button.click();
+    await expect(button).toHaveAttribute('aria-pressed', 'false');
+    await expect(button).toHaveClass(/disabled/);
   }
   await page.getByRole('button', { name: 'Crear partida', exact: true }).click();
   await expect(page.locator(online ? '.lobby' : '.handoff')).toBeVisible();
@@ -87,6 +89,12 @@ for (const [browserType, width] of [[chromium, 1440], [chromium, 390], [webkit, 
     await page.goto(baseUrl);
     await expect(page.locator('.home .mode h2')).toHaveText(['Ten Pick', 'Liar’s Vault', 'PokeGacha']);
     await page.locator('.home a[href="/liars-vault"]').click();
+    await expect(page.locator('.vault-mode-list h2')).toHaveText(['Liar’s Vault', 'Liar’s Vault Online']);
+    await page.screenshot({ path: `${output}/modes-${browserType.name()}-${width}.png`, fullPage: true });
+    await page.locator('a[href="/liars-vault/local"]').click();
+    await expect(page.locator('[name=mode]')).toHaveCount(0);
+    await expect(page.locator('.join-panel')).toHaveCount(0);
+    await expect(page.locator('.deck-card app-festa-card')).toHaveCount(6);
     await expect(page.getByRole('button', { name: 'Crear partida', exact: true })).toBeEnabled();
     await page.screenshot({ path: `${output}/setup-${browserType.name()}-${width}.png`, fullPage: true });
     await setup(page);
@@ -151,7 +159,7 @@ try {
     const start = payload.indexOf('["state",');
     if (start >= 0) views.set(page, JSON.parse(payload.slice(start))[1]);
   }));
-  await pages[0].goto(`${baseUrl}/liars-vault`);
+  await pages[0].goto(`${baseUrl}/liars-vault/online`);
   await expect(pages[0].locator('.loading')).toHaveCount(0);
   await setup(pages[0], true);
   await expect(pages[0].locator('.lobby')).toBeVisible();

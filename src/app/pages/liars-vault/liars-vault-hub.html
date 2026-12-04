@@ -1,0 +1,16 @@
+<main class="vault-hub">
+  <a class="back" routerLink="/">← {{ t('back') }}</a>
+  <header><h1>Liar’s Vault</h1><p>{{ t('tagline') }}</p></header>
+  <div class="vault-mode-list">
+    <section class="vault-mode">
+      <div class="mode-art" aria-hidden="true"><img src="images/pokemon/v1/570.webp" alt="" /><img src="images/pokemon/v1/734.webp" alt="" /></div>
+      <div class="mode-copy"><h2>{{ t('normalMode') }}</h2><p>{{ t('normalHint') }}</p></div>
+      <a class="play" routerLink="/liars-vault/local">{{ t('play') }}</a>
+    </section>
+    <section class="vault-mode">
+      <div class="mode-art online-art" aria-hidden="true"><img src="images/pokemon/v1/570.webp" alt="" /><span>↔</span><img src="images/pokemon/v1/734.webp" alt="" /></div>
+      <div class="mode-copy"><h2>{{ t('onlineMode') }}</h2><p>{{ t('onlineHint') }}</p></div>
+      <a class="play" routerLink="/liars-vault/online">{{ t('playOnline') }}</a>
+    </section>
+  </div>
+</main>

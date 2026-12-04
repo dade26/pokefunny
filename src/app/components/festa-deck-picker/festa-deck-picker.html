@@ -1,0 +1,21 @@
+<fieldset>
+  <legend>
+    <img src="images/festa/poke-ball-alcove-flip-deck-box-for-pokemon-183273.png" alt="" />
+    <span>{{ label() }}</span>
+    <strong aria-live="polite">{{ enabledIds().length }}/{{ options().length }}</strong>
+  </legend>
+  @if (hint()) { <p>{{ hint() }}</p> }
+  <div class="deck-grid" role="group" [attr.aria-label]="label()">
+    @for (option of options(); track option.card.id) {
+      <button type="button" class="deck-card"
+        [attr.data-card-id]="option.card.id"
+        [class.disabled]="!enabledIds().includes(option.card.id)"
+        [attr.aria-label]="option.heading ?? option.card.name"
+        [attr.aria-pressed]="enabledIds().includes(option.card.id)"
+        (click)="toggled.emit(option.card.id)">
+        <app-festa-card [card]="option.card" [compact]="true" [confetti]="false"
+          [heading]="option.heading" [description]="option.description" />
+      </button>
+    }
+  </div>
+</fieldset>

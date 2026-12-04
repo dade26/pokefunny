@@ -19,12 +19,12 @@ label { display: grid; gap: 7px; font-size: 14px; font-weight: 700; margin: 18px
 input, select { min-width: 0; width: 100%; min-height: 44px; padding: 9px 10px; border: 1px solid #81958a; border-radius: 3px; background: #141d22; color: #ecf1ee; }
 .check { display: flex; align-items: center; gap: 10px; margin: 10px 0; } .check input { width: 18px; min-height: 18px; flex-shrink: 0; }
 .form-row, .setup-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
-.setup-columns { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); align-items: start; }
+.setup-columns { grid-template-columns: minmax(0, 1fr); align-items: start; }
+.setup-columns.online-setup { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); }
 .case-panel, .investigation { padding: 28px; border: 1px solid #6c8174; border-top: 4px solid var(--accent); border-radius: 5px; background: #20292e; box-shadow: 0 12px 28px #0003; }
 .case-panel { margin-bottom: 24px; } .intro { max-width: 780px; color: #cbd6cf; }
 .hint { color: #becac3; font-size: 13px; } .team-size { max-width: 120px; }
-.deck { border: 1px dashed #829687; padding: 10px 16px 14px; margin: 22px 0; } legend { padding: 0 8px; font-weight: 800; }
-.deck .hint { margin: 0 0 12px; } .join-panel .eyebrow { display: block; margin-bottom: 16px; }
+.join-panel .eyebrow { display: block; margin-bottom: 16px; }
 .room-code { text-transform: uppercase; letter-spacing: .2em; } .lobby { max-width: 760px; margin: 24px auto; }
 .lobby ol { padding-left: 22px; line-height: 2.4; } .lobby li span { float: right; font-size: 13px; color: #b8cabb; }
 .room-management { margin: 18px 0; font-size: 13px; } summary { cursor: pointer; min-height: 44px; padding: 12px 0; }
@@ -80,5 +80,5 @@ button.reward-card { display: flex; padding: 0; border: 0; background: transpare
 .result-stats article { padding: 18px; border: 1px solid #7d9183; } .result-stats dl { gap: 14px 24px; }
 @keyframes vault-open { from { opacity: 0; transform: scale(.4) rotate(-8deg); filter: brightness(3); } to { opacity: 1; transform: scale(1); filter: brightness(1); } }
 @keyframes vault-verdict { from { opacity: 0; transform: scale(1.12) rotate(-2deg); } to { opacity: 1; transform: scale(1); } }
-@media (max-width: 760px) { .setup-columns { grid-template-columns: minmax(0, 1fr); } .score { gap: 10px; padding: 12px; } .score dl { width: 100%; margin: 0; } .score img { width: 40px; height: 40px; } .score h2 { font-size: 16px; } .evidence-grid { gap: 12px; } .evidence { padding: 14px 10px; } }
+@media (max-width: 760px) { .setup-columns.online-setup { grid-template-columns: minmax(0, 1fr); } .score { gap: 10px; padding: 12px; } .score dl { width: 100%; margin: 0; } .score img { width: 40px; height: 40px; } .score h2 { font-size: 16px; } .evidence-grid { gap: 12px; } .evidence { padding: 14px 10px; } }
 @media (max-width: 560px) { .vault { padding: 16px 14px 48px; } .vault-heading { gap: 10px; } .mascots img { width: 48px; height: 64px; } .mascots { flex-direction: column; } .case-panel, .investigation { padding: 20px 14px; } .scoreboard { gap: 10px; } .score dl { gap: 8px; } .evidence-grid, .history-grid { grid-template-columns: minmax(0, 1fr); } .evidence-image { height: 120px; } .evidence-image img { max-height: 110px; } .prepare-row, .form-row, .result-stats { grid-template-columns: minmax(0, 1fr); } .prepare-row { gap: 14px; } .reward-cards { grid-template-columns: minmax(0, 1fr); max-width: 310px; } .case-file summary { flex-direction: column; gap: 8px; } .round-result { gap: 14px; } .round-result img { width: 90px; height: 100px; } .phase-heading { flex-wrap: wrap; } }
