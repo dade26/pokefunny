@@ -18,8 +18,8 @@ label { display: grid; gap: 6px; font-weight: 900; text-align: left; }
 input, select { min-height: 48px; border: 2px solid var(--border-strong, #111); border-radius: 8px; padding: 0 12px; background: var(--surface, #fff); color: var(--text, #293631); font: inherit; width: 100%; }
 button { min-height: 52px; border: 2px solid var(--border-strong, #111); border-radius: 8px; color: var(--text, #293631); font: inherit; font-weight: 900; box-shadow: 3px 3px 0 var(--shadow, #111); }
 button:disabled { opacity: .55; cursor: not-allowed; }
-.pick { background: #f7c948; color: #28220d; }
-.pick:hover:not(:disabled) { background: #f4bb2f; }
+.pick { background: var(--accent); color: #fff; }
+.pick:hover:not(:disabled) { background: var(--accent-hover); }
 .skip { background: var(--surface-muted, #f3f4f6); }
 .skip:hover:not(:disabled), .choice-grid button:hover { background: var(--hover, #e5eee8); }
 .choice-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; max-height: 60dvh; overflow: auto; padding: 4px; }
@@ -28,7 +28,7 @@ button:disabled { opacity: .55; cursor: not-allowed; }
 .festa { display: grid; gap: 14px; }
 .modifier-options { display: grid; gap: 8px; max-height: 32dvh; overflow-y: auto; padding: 4px; }
 .modifier-options button { display: grid; gap: 4px; text-align: left; padding: 10px 12px; background: var(--surface-muted, #f3f4f6); cursor: pointer; }
-.modifier-options button.selected { border-color: var(--error, #9b1c31); background: var(--hover, #e5eee8); }
+.modifier-options button.selected { border-color: var(--accent); background: var(--hover, #e5eee8); }
 .modifier-options small { color: var(--muted, #64766c); font-weight: 500; }
 .modifier-selection { margin: 0; overflow-wrap: anywhere; }
 #modifier-search { font-size: 16px; }

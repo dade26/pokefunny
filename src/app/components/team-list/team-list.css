@@ -6,7 +6,7 @@
 h2 { margin: 0 0 16px; font-size: 13px; text-transform: uppercase; color: var(--muted, #64766c); }
 .teams { display: grid; gap: 20px; }
 .team { border-top: 2px solid var(--border, #b9c9be); padding-top: 12px; transition: border-color 250ms ease; }
-.team.active { border-color: #c9363d; }
+.team.active { border-color: var(--accent); }
 .team-header { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 12px; font-size: 14px; }
 .team-header strong { overflow-wrap: anywhere; }
 .team-header span { color: var(--muted, #64766c); flex-shrink: 0; }
@@ -55,7 +55,7 @@ h2 { margin: 0 0 16px; font-size: 13px; text-transform: uppercase; color: var(--
 :host(.viewport-teams) h2 { margin: 0; }
 :host(.viewport-teams) .teams { min-height: 0; grid-auto-flow: column; grid-template-rows: repeat(3, minmax(0, 1fr)); grid-template-columns: repeat(var(--roster-columns), minmax(0, 1fr)); gap: 10px; }
 :host(.viewport-teams) .team { min-width: 0; min-height: 0; padding: 6px; border: 1px solid var(--border, #b9c9be); border-top: 3px solid var(--border, #b9c9be); border-radius: 6px; background: var(--surface, #fff); display: flex; flex-direction: column; gap: 3px; }
-:host(.viewport-teams) .team.active { border-top-color: #c9363d; }
+:host(.viewport-teams) .team.active { border-top-color: var(--accent); }
 :host(.viewport-teams) .team-header { margin: 0; gap: 4px; font-size: 11px; }
 :host(.viewport-teams) .team-type { margin: 0; gap: 4px; font-size: 9px; }
 :host(.viewport-teams) .team-type img { width: 14px; height: 14px; }

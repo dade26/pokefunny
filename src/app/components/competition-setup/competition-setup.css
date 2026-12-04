@@ -11,9 +11,9 @@ input { width: 80px; min-height: 44px; border: 2px solid var(--border, #a5b4ab);
 .swiss-settings > span { font-size: 12px; color: var(--muted, #64766c); }
 .create-actions { display: flex; flex-wrap: wrap; gap: 10px; }
 button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 10px 14px; max-width: 100%; border: 2px solid var(--border-strong, #344b40); border-radius: 4px; background: var(--surface, #fff); color: var(--text, #293631); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
-button.primary { background: #c9363d; border-color: #8f232c; color: #fff; }
+button.primary { background: var(--accent); border-color: var(--accent-border); color: #fff; }
 button:hover:not(:disabled) { background: var(--hover, #e5eee8); }
-button.primary:hover:not(:disabled) { background: #a82932; }
+button.primary:hover:not(:disabled) { background: var(--accent-hover); }
 button:disabled { opacity: .5; cursor: not-allowed; }
 svg { width: 18px; height: 18px; flex-shrink: 0; }
 .error { color: var(--error, #a72932); }

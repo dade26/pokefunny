@@ -7,7 +7,7 @@ svg { width: 20px; height: 20px; flex-shrink: 0; }
 .icon-button { width: 44px; min-width: 44px; padding: 0; }
 .round-tabs { display: flex; gap: 4px; overflow-x: auto; border-bottom: 2px solid var(--border, #b9c9be); margin: 16px 0; padding: 4px 0; }
 .round-tabs button { border-color: transparent; flex-shrink: 0; background: transparent; }
-.round-tabs button[aria-selected=true] { border-bottom-color: #c9363d; color: var(--text, #293631); }
+.round-tabs button[aria-selected=true] { border-bottom-color: var(--accent); color: var(--text, #293631); }
 .swiss-matches { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 12px; }
 .swiss-match { border: 2px solid var(--border, #b9c9be); border-radius: 4px; background: var(--surface, #fff); }
 .opponent { display: flex; align-items: center; gap: 6px; min-height: 54px; padding: 4px 6px; }

@@ -14,5 +14,5 @@ input { width: 100%; min-width: 0; padding: 2px; border: 0; background: transpar
 .pokemon-option img { object-fit: contain; flex-shrink: 0; image-rendering: pixelated; }
 .pokemon-option span { font-size: 13px; overflow-wrap: anywhere; }
 .pokemon-grid p { grid-column: 1 / -1; }
-.retry { padding: 8px 16px; border: 0; border-radius: 4px; background: #c9363d; color: white; cursor: pointer; }
+.retry { padding: 8px 16px; border: 0; border-radius: 4px; background: var(--accent); color: white; cursor: pointer; }
 @media (max-width: 420px) { dialog { padding: 16px; } .pokemon-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }

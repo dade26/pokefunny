@@ -1,8 +1,8 @@
 import { DOCUMENT } from '@angular/common';
-import { Component, inject, isDevMode, signal } from '@angular/core';
+import { Component, ElementRef, inject, isDevMode, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Meta, Title } from '@angular/platform-browser';
-import { LucideMoon, LucideSun } from '@lucide/angular';
+import { LucideMoon, LucidePalette, LucideSun } from '@lucide/angular';
 import { inject as injectAnalytics, pageview } from '@vercel/analytics';
 import { LanguageService } from './services/language.service';
 import { FavoritePokemonService } from './services/favorite-pokemon.service';
@@ -20,6 +20,15 @@ import { filter } from 'rxjs';
 
 const siteUrl = 'https://pokefunny.dade.es';
 const siteName = 'Pokefunny';
+const themeColors = [
+  { id: 'red', color: '#c9363d', label: 'themeRed' },
+  { id: 'blue', color: '#2867b2', label: 'themeBlue' },
+  { id: 'green', color: '#28764b', label: 'themeGreen' },
+  { id: 'purple', color: '#7946b5', label: 'themePurple' },
+  { id: 'orange', color: '#a95018', label: 'themeOrange' },
+  { id: 'pink', color: '#b33372', label: 'themePink' },
+] as const;
+type ThemeColor = typeof themeColors[number]['id'];
 const analyticsRoutes = [
   /^\/$/,
   /^\/ten-pick(?:\/(?:drafts|new|[^/?#]+))?$/,
@@ -29,9 +38,10 @@ const analyticsRoutes = [
 
 @Component({
   selector: 'app-root',
-  imports: [RouterLink, RouterLinkActive, RouterOutlet, LucideMoon, LucideSun, FavoritePicker],
+  imports: [RouterLink, RouterLinkActive, RouterOutlet, LucideMoon, LucidePalette, LucideSun, FavoritePicker],
   templateUrl: './app.html',
-  styleUrl: './app.css'
+  styleUrl: './app.css',
+  host: { '(document:click)': 'closeColorPickerOutside($event)' },
 })
 export class App {
   readonly i18n = inject(LanguageService);
@@ -43,10 +53,14 @@ export class App {
   private readonly router = inject(Router);
   private readonly title = inject(Title);
   readonly darkMode = signal(this.readDarkMode());
+  readonly themeColors = themeColors;
+  readonly themeColor = signal<ThemeColor>(this.readThemeColor());
+  private readonly colorPicker = viewChild<ElementRef<HTMLDetailsElement>>('colorPicker');
 
   constructor() {
     this.setupAnalytics();
     this.applyTheme();
+    this.applyThemeColor();
     this.updateSeo();
     this.router.events
       .pipe(
@@ -65,6 +79,30 @@ export class App {
     this.applyTheme();
     try { localStorage.setItem('pokefunny.theme', this.darkMode() ? 'dark' : 'light'); }
     catch { /* Keep the session choice when storage is unavailable. */ }
+  }
+
+  setThemeColor(color: ThemeColor): void {
+    this.themeColor.set(color);
+    this.applyThemeColor();
+    try { localStorage.setItem('pokefunny.themeColor', color); }
+    catch { /* Keep the session choice when storage is unavailable. */ }
+  }
+
+  protected closeColorPickerOutside(event: Event): void {
+    const picker = this.colorPicker()?.nativeElement;
+    if (picker && event.target instanceof Node && !picker.contains(event.target)) picker.open = false;
+  }
+
+  private applyThemeColor(): void {
+    this.document.documentElement.setAttribute('data-theme-color', this.themeColor());
+    this.meta.updateTag({ name: 'theme-color', content: themeColors.find((color) => color.id === this.themeColor())!.color });
+  }
+
+  private readThemeColor(): ThemeColor {
+    try {
+      const saved = localStorage.getItem('pokefunny.themeColor');
+      return themeColors.find((color) => color.id === saved)?.id ?? 'red';
+    } catch { return 'red'; }
   }
 
   private applyTheme(): void {

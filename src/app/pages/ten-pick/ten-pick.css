@@ -22,8 +22,8 @@ button, .actions a { min-height: 44px; border: 2px solid var(--border, #a5b4ab);
 button:hover:not(:disabled), .actions a:hover { transform: translateY(-2px); background: var(--hover, #e5eee8); }
 button:active:not(:disabled), .actions a:active { transform: translateY(2px); box-shadow: none; }
 button:disabled { opacity: .45; cursor: not-allowed; }
-.start, .pick, .actions button { background: #c9363d; color: #fff; border-color: #90232c; box-shadow: 0 3px 0 #90232c; }
-.start:hover:not(:disabled), .pick:hover, .actions button:hover { background: #af2c35; }
+.start, .pick, .actions button { background: var(--accent); color: #fff; border-color: var(--accent-border); box-shadow: 0 3px 0 var(--accent-border); }
+.start:hover:not(:disabled), .pick:hover, .actions button:hover { background: var(--accent-hover); }
 .start { width: 100%; margin-top: 24px; }
 .players { margin: 20px 0 24px; }
 .players > div { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--border, #ccd8d0); animation: reveal 200ms ease both; }
@@ -55,11 +55,11 @@ h2 { margin: 0; font-size: 28px; overflow-wrap: anywhere; max-width: 100%; }
 .saved-champion { display: flex; align-items: center; gap: 10px; margin: 0; font-size: 16px; overflow-wrap: anywhere; }
 .tournament-summary svg { width: 20px; height: 20px; flex-shrink: 0; }
 .saved-champion svg { color: #967322; }
-.tournament-link { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; max-width: 100%; padding: 10px 16px; border: 2px solid #90232c; border-radius: 4px; background: #c9363d; color: #fff; font-size: 14px; font-weight: 700; text-decoration: none; }
-.tournament-link:hover { background: #af2c35; }
+.tournament-link { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; max-width: 100%; padding: 10px 16px; border: 2px solid var(--accent-border); border-radius: 4px; background: var(--accent); color: #fff; font-size: 14px; font-weight: 700; text-decoration: none; }
+.tournament-link:hover { background: var(--accent-hover); }
 .actions { justify-content: flex-start; margin-top: 28px; }
 .loading { display: grid; place-content: center; min-height: 420px; text-align: center; gap: 20px; }
-.loading:not(.error)::before { content: ''; width: 32px; height: 32px; justify-self: center; border: 6px solid #c9363d; border-radius: 50%; animation: pulse 1s ease infinite; }
+.loading:not(.error)::before { content: ''; width: 32px; height: 32px; justify-self: center; border: 6px solid var(--accent); border-radius: 50%; animation: pulse 1s ease infinite; }
 .error { color: var(--error, #a72932); }
 .festa-stage { display: grid; justify-items: center; gap: 24px; animation: reveal 280ms ease both; }
 .festa-loading { min-height: 160px; }
@@ -68,7 +68,7 @@ h2 { margin: 0; font-size: 28px; overflow-wrap: anywhere; max-width: 100%; }
 .festa-grid { width: 100%; max-height: min(64vh, 640px); min-height: 0; overflow: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 12px; padding: 4px 4px 18px; scroll-padding-bottom: 18px; }
 .festa-grid.compact { max-height: 360px; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
 .festa-pokemon { min-height: 132px; display: grid; justify-items: center; align-content: center; gap: 8px; padding: 10px; box-shadow: none; }
-.festa-pokemon.selected { border-color: #c9363d; outline: 3px solid rgba(201,54,61,.22); }
+.festa-pokemon.selected { border-color: var(--accent); outline: 3px solid var(--accent-soft); }
 .festa-pokemon img { width: 72px; height: 72px; object-fit: contain; }
 .festa-pokemon span { max-width: 100%; font-size: 12px; overflow-wrap: anywhere; }
 .festa-grid.catalog { max-height: 220px; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
@@ -76,7 +76,7 @@ h2 { margin: 0; font-size: 28px; overflow-wrap: anywhere; max-width: 100%; }
 .catalog-choice img { width: 32px; height: 32px; object-fit: contain; image-rendering: pixelated; }
 .catalog-choice span { max-width: 100%; font-size: 12px; overflow-wrap: anywhere; }
 .scope-toggle { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
-.scope-toggle button.selected { border-color: #c9363d; outline: 3px solid rgba(201,54,61,.22); }
+.scope-toggle button.selected { border-color: var(--accent); outline: 3px solid var(--accent-soft); }
 .scope-toggle { border: 0; padding: 0; margin: 0; }
 .scope-toggle label { display: flex; align-items: center; gap: 8px; }
 .scope-toggle input { width: 18px; min-height: 18px; }

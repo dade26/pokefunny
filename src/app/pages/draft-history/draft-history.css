@@ -4,8 +4,10 @@
 h1 { margin: 0; font-size: 30px; }
 a, button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 10px 14px; border: 2px solid var(--border, #a5b4ab); border-radius: 4px; background: var(--surface, #fff); color: var(--text, #293631); text-decoration: none; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
 a:hover, button:hover { background: var(--hover, #e5eee8); }
-.new-draft, .danger { background: #c9363d; color: #fff; border-color: #90232c; }
-.new-draft:hover, .danger:hover { background: #af2c35; }
+.new-draft { background: var(--accent); color: #fff; border-color: var(--accent-border); }
+.new-draft:hover { background: var(--accent-hover); }
+.danger { background: #c9363d; color: #fff; border-color: #90232c; }
+.danger:hover { background: #af2c35; }
 svg { width: 18px; height: 18px; flex-shrink: 0; }
 .drafts { border-top: 2px solid var(--border-strong, #344b40); }
 .draft { display: flex; justify-content: space-between; align-items: center; gap: 24px; padding: 24px 0; border-bottom: 1px solid var(--border, #b9c9be); }

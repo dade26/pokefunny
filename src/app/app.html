@@ -26,6 +26,20 @@
       <a routerLink="/info" routerLinkActive="active">{{ i18n.t('info') }}</a>
     </nav>
     <div class="preferences">
+      <details class="theme-color-picker" #colorPicker (keydown.escape)="colorPicker.open = false; colorSummary.focus()">
+        <summary #colorSummary [attr.aria-label]="i18n.t('themeColor')" [title]="i18n.t('themeColor')">
+          <svg lucidePalette aria-hidden="true"></svg>
+        </summary>
+        <div class="theme-color-menu" role="group" [attr.aria-label]="i18n.t('themeColor')">
+          <span class="theme-color-title">{{ i18n.t('themeColor') }}</span>
+          @for (color of themeColors; track color.id) {
+            <button type="button" [attr.aria-pressed]="themeColor() === color.id" (click)="setThemeColor(color.id); colorPicker.open = false; colorSummary.focus()">
+              <span class="color-swatch" [style.background-color]="color.color" aria-hidden="true">{{ themeColor() === color.id ? '✓' : '' }}</span>
+              {{ i18n.t(color.label) }}
+            </button>
+          }
+        </div>
+      </details>
       <div class="languages" role="group" [attr.aria-label]="i18n.t('language')">
         <button type="button" lang="en" [attr.aria-pressed]="i18n.language() === 'en'" (click)="i18n.setLanguage('en')">English</button>
         <button type="button" lang="es" [attr.aria-pressed]="i18n.language() === 'es'" (click)="i18n.setLanguage('es')">Espa&#241;ol</button>

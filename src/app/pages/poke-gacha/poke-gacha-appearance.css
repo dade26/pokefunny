@@ -3,7 +3,7 @@
 .manage-pc { display: block; margin: 18px auto 0; min-height: 42px; padding: 8px 14px; font: inherit; font-weight: 800; background: var(--surface, #fff); color: var(--text, #293631); border: 2px solid var(--border-strong, #344b40); border-radius: 6px; cursor: pointer; }
 .quests-button, .gacha-feedback button { min-height: 44px; padding: 8px 14px; font: inherit; font-weight: 800; color: var(--text, #293631); background: var(--surface, #fff); border: 2px solid var(--border-strong, #344b40); border-radius: 8px; cursor: pointer; }
 .quests-button { position: fixed; z-index: 8; bottom: max(24px, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); max-width: calc(100% - 190px); font-size: 13px; }
-.quest-count { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; color: #fff; background: #b52d43; }
+.quest-count { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; color: #fff; background: var(--accent); }
 .gacha-feedback { max-width: 900px; margin: 16px auto; padding: 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; border-radius: 8px; background: var(--selected, #d9eddf); font-weight: 800; }
 .reveal-badges { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; min-height: 24px; } .new-badge, .shiny-badge { padding: 4px 7px; border-radius: 5px; font-size: 11px; font-weight: 900; } .new-badge { background: #d2f4dc; color: #225d3b; } .shiny-badge { background: #ffe9a4; color: #6c5000; }
 .shiny-capsule { border-radius: 16px; background: radial-gradient(ellipse, #ffe69850, transparent 72%); }

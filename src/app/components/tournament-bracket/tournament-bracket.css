@@ -7,7 +7,7 @@ svg { width: 20px; height: 20px; flex-shrink: 0; }
 button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 8px 12px; border: 2px solid var(--t-strong); border-radius: 4px; background: var(--t-surface); color: var(--t-text); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
 button:hover:not(:disabled) { background: var(--hover, #e5eee8); }
 button:disabled { opacity: .45; cursor: not-allowed; }
-button:focus-visible, .bracket-scroll:focus-visible { outline: 3px solid #c9363d; outline-offset: 3px; }
+button:focus-visible, .bracket-scroll:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
 .icon-button { width: 44px; min-width: 44px; padding: 0; }
 .progress { margin-top: 18px; font-size: 13px; flex-wrap: wrap; }
 .winner-icon { color: #ae862a; }

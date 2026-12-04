@@ -1,6 +1,6 @@
 .pc-navigation { display: flex; gap: 0; border-bottom: 2px solid var(--border-strong, #344b40); background: var(--surface, #fff); }
 .pc-navigation button { flex: 1; border: 0; border-radius: 0; padding: 14px; color: var(--muted, #65746b); }
-.pc-navigation button.active { color: var(--text, #293631); background: var(--page, #edf2ee); box-shadow: inset 0 -4px #c9363d; }
+.pc-navigation button.active { color: var(--text, #293631); background: var(--page, #edf2ee); box-shadow: inset 0 -4px var(--accent); }
 .profile-page { max-width: 880px; margin: 0 auto; padding: 28px; }
 .trainer-profile { display: flex; align-items: center; gap: 24px; padding-bottom: 24px; border-bottom: 2px solid var(--border, #b9c9be); }
 .trainer-profile > img { width: 88px; height: 88px; object-fit: contain; }
